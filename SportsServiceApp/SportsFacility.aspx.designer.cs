@@ -11,16 +11,7 @@ namespace SportsServiceApp
 {
 
 
-    public partial class FacilitiesSession_FAIZ_
+    public partial class SportsFacility
     {
-
-        /// <summary>
-        /// form1 control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.HtmlControls.HtmlForm form1;
     }
 }
