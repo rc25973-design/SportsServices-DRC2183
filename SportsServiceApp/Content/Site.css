@@ -19,3 +19,72 @@ textarea {
         padding: 0;
     }
 }
+
+/* Shared look: cream page, forest green, gold lines, serif headings */
+body {
+    background: #F8F5EE;
+    color: #333;
+    font-family: 'Hanken Grotesk', 'Segoe UI', sans-serif;
+}
+
+h1, h2, h3 {
+    color: #1E3A2F;
+    font-family: Marcellus, Georgia, serif;
+    font-weight: 400;
+    text-wrap: balance;
+}
+
+.site-nav {
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+    padding: 0.9rem 0;
+    background: rgba(250, 247, 242, 0.88);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+}
+
+.site-nav .site-brand {
+    color: #1E3A2F;
+    font-family: Marcellus, Georgia, serif;
+    font-size: 1.5rem;
+    text-decoration: none;
+}
+
+.site-nav .nav-link {
+    padding: 0.5rem 1rem;
+    color: #333;
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-transform: uppercase;
+}
+
+.site-nav .nav-link:hover,
+.site-nav .nav-link:focus {
+    color: #1E3A2F;
+    text-decoration: underline;
+    text-decoration-color: #C5A059;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.45em;
+}
+
+.btn {
+    padding: 0.55rem 1.5rem;
+    background: transparent;
+    border: 1px solid #2C3E35;
+    border-radius: 999px;
+    color: #1E3A2F;
+    font-weight: 600;
+}
+
+.btn:hover {
+    background: #1E3A2F;
+    border-color: #1E3A2F;
+    color: #FAF7F2;
+}
+
+a:focus-visible,
+.btn:focus-visible {
+    outline: 2px solid #1E3A2F;
+    outline-offset: 3px;
+}

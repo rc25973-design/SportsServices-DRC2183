@@ -123,6 +123,8 @@
     <Content Include="Content\bootstrap.min.css" />
     <Content Include="Content\bootstrap.rtl.css" />
     <Content Include="Content\bootstrap.rtl.min.css" />
+    <Content Include="Content\tea-branch-left.svg" />
+    <Content Include="Content\tea-branch-right.svg" />
     <Content Include="Content\Site.css" />
     <Content Include="Default.aspx" />
     <Content Include="FacilitySession.aspx" />

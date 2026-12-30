@@ -1,220 +1,242 @@
-/* Coach Assignment - CHAGEE-inspired theme */
-:root {
-    --ca-cream: #F8F5EE;
-    --ca-cream-2: #FAF7F2;
-    --ca-green: #1E3A2F;
-    --ca-green-2: #2C3E35;
-    --ca-gold: #C5A059;
-    --ca-text: #333333;
-    --ca-muted: #7A7468;
-    --ca-line: #E6DFD0;
+﻿/* Coach Assignment page. Navbar, headings and buttons come from Content/Site.css */
+
+/* Banner: tea branches carrying a shuttlecock and a ball */
+.ca-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    min-height: 340px;
+    padding: 3rem 1.5rem;
+    background:
+        url(Content/tea-branch-left.svg) left center / auto 100% no-repeat,
+        url(Content/tea-branch-right.svg) right center / auto 100% no-repeat,
+        #1E3A2F;
+    text-align: center;
 }
 
-body {
-    background: var(--ca-cream);
-    color: var(--ca-text);
-    font-family: 'Jost', system-ui, sans-serif;
-    font-size: 0.95rem;
+.ca-hero::after {
+    content: "";
+    position: absolute;
+    inset: 14px;
+    border: 1px solid #C5A059;
+    border-radius: 22px;
+    pointer-events: none;
 }
 
-/* Nav */
-.ca-nav {
-    background: var(--ca-green);
-    padding: 1rem 0;
-    border-bottom: 3px solid var(--ca-gold);
+.ca-hero h1 {
+    margin-bottom: 0.75rem;
+    color: #FAF7F2;
+    font-size: clamp(2.25rem, 5vw, 3.75rem);
+    line-height: 1.1;
 }
 
-.ca-brand {
-    font-family: 'Cormorant Garamond', Georgia, serif;
-    font-size: 1.5rem;
-    font-weight: 700;
-    letter-spacing: 3px;
-    color: var(--ca-cream);
-    text-decoration: none;
+.ca-hero p {
+    max-width: 24rem;
+    margin: 0;
+    color: #E6DEC9;
+    font-size: 1.0625rem;
+    text-wrap: balance;
 }
 
-.ca-brand:hover { color: var(--ca-gold); }
-
-.ca-brand span {
-    font-family: 'Jost', sans-serif;
-    font-size: 0.8rem;
-    font-weight: 400;
-    letter-spacing: 1px;
-    color: var(--ca-gold);
-}
-
-/* Header */
-.ca-eyebrow {
-    text-transform: uppercase;
-    letter-spacing: 3px;
-    font-size: 0.75rem;
-    color: var(--ca-gold);
-    margin-bottom: 0.25rem;
-}
-
-.ca-title {
-    font-family: 'Cormorant Garamond', Georgia, serif;
-    font-weight: 600;
-    font-size: 2.75rem;
-    color: var(--ca-green);
-    margin-bottom: 0.5rem;
-}
-
-.ca-divider {
-    width: 60px;
-    height: 2px;
-    background: var(--ca-gold);
-    margin: 0 auto 0.75rem;
-}
-
-.ca-subtitle { color: var(--ca-muted); }
-
-/* Cards */
-.ca-card {
-    background: var(--ca-cream-2);
-    border: 1px solid var(--ca-line);
-    border-radius: 4px;
-    padding: 1.75rem;
-    box-shadow: 0 2px 12px rgba(30, 58, 47, 0.05);
-    height: 100%;
-}
+.ca-main { padding-top: 3.5rem; padding-bottom: 5rem; }
 
 .ca-card-title {
-    font-family: 'Cormorant Garamond', Georgia, serif;
-    font-size: 1.5rem;
-    font-weight: 600;
-    color: var(--ca-green);
-    padding-bottom: 0.75rem;
-    margin-bottom: 1.25rem;
-    border-bottom: 1px solid var(--ca-line);
+    margin: 0;
+    font-size: 2rem;
+    line-height: 1.2;
 }
 
-/* Form */
+/* Form: heading beside the fields */
+.ca-form {
+    display: grid;
+    gap: 2rem;
+    margin-bottom: 4.5rem;
+    padding: 2.5rem;
+    background: #FAF7F2;
+    border: 1px solid #E3DAC6;
+    border-radius: 22px;
+}
+
+@media (min-width: 992px) {
+    .ca-form { grid-template-columns: 210px minmax(0, 1fr); }
+}
+
 .ca-label {
     display: block;
-    font-size: 0.75rem;
+    margin-bottom: 0.45rem;
+    color: #2C3E35;
+    font-size: 0.9375rem;
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    color: var(--ca-green-2);
-    margin-bottom: 0.35rem;
 }
 
 .ca-input {
-    background: #fff;
-    border: 1px solid var(--ca-line);
-    border-radius: 2px;
-    color: var(--ca-text);
+    max-width: none;
+    padding: 0.65rem 0.9rem;
+    border: 1px solid #CFC5AE;
+    border-radius: 10px;
+    color: #333;
 }
 
+select.ca-input {
+    padding-right: 2.5rem;
+    text-overflow: ellipsis;
+}
+
+.ca-input::placeholder { color: #6F6A5E; }
+
 .ca-input:focus {
-    border-color: var(--ca-gold);
-    box-shadow: 0 0 0 0.2rem rgba(197, 160, 89, 0.2);
+    border-color: #1E3A2F;
+    box-shadow: 0 0 0 3px rgba(197, 160, 89, 0.4);
 }
 
 .ca-error {
     display: block;
-    font-size: 0.8rem;
-    color: #A23B2A;
-    margin-top: 0.25rem;
+    margin-top: 0.35rem;
+    color: #9B2C1F;
+    font-size: 0.875rem;
 }
 
-/* Buttons */
 .ca-btn-primary {
-    background: var(--ca-green);
-    color: var(--ca-cream);
-    border: 1px solid var(--ca-green);
-    border-radius: 2px;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    font-size: 0.8rem;
-    font-weight: 600;
-    padding: 0.65rem 1rem;
+    background: #1E3A2F;
+    border-color: #1E3A2F;
+    color: #FAF7F2;
 }
 
-.ca-btn-primary:hover, .ca-btn-primary:focus {
-    background: var(--ca-green-2);
-    color: var(--ca-gold);
-    border-color: var(--ca-gold);
-}
-
-.ca-btn-outline {
-    background: transparent;
-    color: var(--ca-green);
-    border: 1px solid var(--ca-green);
-    border-radius: 2px;
-    text-transform: uppercase;
-    font-size: 0.8rem;
-    font-weight: 600;
-    letter-spacing: 1px;
-}
-
-.ca-btn-outline:hover { background: var(--ca-green); color: var(--ca-cream); }
-
-.ca-btn-outline-light {
-    color: var(--ca-cream);
-    border: 1px solid var(--ca-gold);
-    border-radius: 2px;
-    font-size: 0.85rem;
-}
-
-.ca-btn-outline-light:hover { background: var(--ca-gold); color: var(--ca-green); }
+.ca-btn-primary:hover { background: #2C3E35; border-color: #C5A059; }
 
 /* Table */
-.ca-table { margin-bottom: 0; --bs-table-bg: transparent; }
+.ca-list .ca-card-title { margin-bottom: 1.5rem; }
 
-.ca-table th {
-    font-size: 0.72rem;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    color: var(--ca-green);
-    border-bottom: 2px solid var(--ca-gold);
-    white-space: nowrap;
+.ca-table {
+    --bs-table-bg: transparent;
+    margin-bottom: 0;
 }
 
+.ca-table th,
 .ca-table td {
-    border-bottom: 1px solid var(--ca-line);
+    padding: 1.1rem 0.75rem;
+    border: 0;
     vertical-align: middle;
 }
 
-.ca-table tr:hover td { background: rgba(197, 160, 89, 0.07); }
-
-.ca-muted { font-size: 0.8rem; color: var(--ca-muted); }
-
-.ca-link {
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: var(--ca-green);
-    text-decoration: none;
-    margin-right: 0.75rem;
+.ca-table td {
+    border-bottom: 1px solid #E3DAC6;
+    color: #333;
 }
 
-.ca-link:hover { color: var(--ca-gold); }
-.ca-link-danger { color: #A23B2A; }
+.ca-table th {
+    padding-block: 0.85rem;
+    background: #1E3A2F;
+    color: #FAF7F2;
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
 
-/* Status badges */
+.ca-table th:first-child { border-radius: 10px 0 0 10px; }
+.ca-table th:last-child { border-radius: 0 10px 10px 0; }
+
+.ca-table td:nth-child(4),
+.ca-table td:nth-child(5),
+.ca-table td:last-child:not([colspan]) { white-space: nowrap; }
+
+.ca-muted {
+    color: #666052;
+    font-size: 0.875rem;
+}
+
+.ca-link {
+    display: inline-block;
+    padding: 0.35rem 0.9rem;
+    border: 1px solid #2C3E35;
+    border-radius: 999px;
+    color: #1E3A2F;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.ca-link:hover { background: #1E3A2F; color: #FAF7F2; }
+
+.ca-link-danger { border-color: #C98A80; color: #9B2C1F; }
+.ca-link-danger:hover { background: #9B2C1F; border-color: #9B2C1F; }
+
+/* Status */
 .ca-badge {
     display: inline-block;
-    padding: 0.2rem 0.6rem;
-    border-radius: 20px;
-    font-size: 0.72rem;
+    padding: 0.25rem 0.7rem;
+    border-radius: 999px;
+    font-size: 0.8125rem;
     font-weight: 600;
     white-space: nowrap;
 }
 
-.ca-badge-scheduled { background: #EFE6D2; color: #8A6A2B; }
-.ca-badge-ongoing   { background: #DCE8DF; color: var(--ca-green); }
-.ca-badge-completed { background: var(--ca-green); color: var(--ca-cream); }
-.ca-badge-cancelled { background: #F3DCD6; color: #A23B2A; }
+.ca-badge-scheduled { background: #F0E3C6; color: #67491A; }
+.ca-badge-ongoing   { background: #D9E6DC; color: #1E3A2F; }
+.ca-badge-completed { background: #2C3E35; color: #FAF7F2; }
+.ca-badge-cancelled { background: #F5DDD8; color: #8C271B; }
 
-/* Alerts */
+/* Success and error banners */
 .ca-alert {
     display: block;
+    margin-bottom: 2rem;
     padding: 0.9rem 1.25rem;
-    margin-bottom: 1.5rem;
     border: 1px solid;
-    border-radius: 2px;
+    border-radius: 10px;
+    font-weight: 500;
 }
 
-.ca-alert-success { background: #E4EEE7; border-color: var(--ca-green); color: var(--ca-green); }
-.ca-alert-error   { background: #F7E4DF; border-color: #A23B2A; color: #A23B2A; }
+.ca-alert-success { background: #E3EDE5; border-color: #8FB09A; color: #1E3A2F; }
+.ca-alert-error   { background: #F8E6E2; border-color: #D59B91; color: #8C271B; }
+
+/* Narrower screens: branches move to opposite corners, clear of the title */
+@media (max-width: 1349.98px) {
+    .ca-hero {
+        background-size: auto 200px, auto 200px, auto;
+        background-position: left bottom, right top, 0 0;
+    }
+}
+
+@media (max-width: 991.98px) {
+    .ca-hero {
+        padding-block: 8.5rem;
+        background-size: auto 150px, auto 150px, auto;
+    }
+    .ca-main { padding-top: 2rem; }
+    .ca-form { padding: 1.5rem; }
+}
+
+/* Below desktop width each row stacks, so Actions is never cut off */
+@media (max-width: 991.98px) {
+    .ca-table, .ca-table tbody, .ca-table tr, .ca-table td { display: block; }
+    .ca-table tr:has(th) { display: none; }
+    .ca-table tr { padding: 1rem 0; border-bottom: 1px solid #E3DAC6; }
+
+    .ca-table td {
+        position: relative;
+        min-height: 2.25rem;
+        padding: 0.4rem 0 0.4rem 7rem;
+        border: 0;
+    }
+
+    .ca-table td::before {
+        position: absolute;
+        left: 0;
+        color: #1E3A2F;
+        font-size: 0.875rem;
+        font-weight: 700;
+    }
+
+    .ca-table td:nth-child(1)::before { content: "ID"; }
+    .ca-table td:nth-child(2)::before { content: "Coach"; }
+    .ca-table td:nth-child(3)::before { content: "Service"; }
+    .ca-table td:nth-child(4)::before { content: "Date"; }
+    .ca-table td:nth-child(5)::before { content: "Time"; }
+    .ca-table td:nth-child(6)::before { content: "Location"; }
+    .ca-table td:nth-child(7)::before { content: "Status"; }
+    .ca-table td:nth-child(8)::before { content: "Actions"; }
+
+    .ca-table td[colspan] { padding-left: 0; }
+    .ca-table td[colspan]::before { content: none; }
+}
