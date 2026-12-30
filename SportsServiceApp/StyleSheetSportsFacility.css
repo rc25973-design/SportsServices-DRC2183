@@ -1,0 +1,66 @@
+﻿.sf-badge {
+    display: inline-block;
+    padding: 0.28rem 0.65rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    border: 1px solid transparent;
+}
+
+.sf-badge-active {
+    background-color: #EDF5EE;
+    color: #1F5B33;
+    border-color: #BDD8C2;
+}
+
+.sf-badge-maintenance {
+    background-color: #FDF5E6;
+    color: #8A5A00;
+    border-color: #E7CE98;
+}
+
+.sf-badge-closed {
+    background-color: #FBECEC;
+    color: #8B1E24;
+    border-color: #DFB5B8;
+}
+
+.sf-estimate-box {
+    background-color: #FCFBF9;
+    border: 1px solid #E6E2DA;
+    border-left: 4px solid #8B1E24;
+    padding: 1.25rem;
+    margin-top: 1.25rem;
+}
+
+.sf-estimate-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.3rem 0;
+    font-size: 0.9rem;
+    border-bottom: 1px dashed #E6E2DA;
+}
+
+.sf-estimate-total {
+    display: flex;
+    justify-content: space-between;
+    padding-top: 0.75rem;
+    margin-top: 0.35rem;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: #8B1E24;
+}
+
+.sf-check label {
+    margin-left: 0.4rem;
+    font-size: 0.88rem;
+    color: #1A1A1A;
+}
+
+.val-msg {
+    display: block;
+    margin-top: 0.2rem;
+    font-size: 0.8rem;
+    color: #8B1E24;
+}
