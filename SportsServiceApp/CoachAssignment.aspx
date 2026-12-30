@@ -50,7 +50,7 @@
 
                         <div class="col-md-6 col-lg-4">
                             <label class="ca-label" for="<%= txtServiceName.ClientID %>">Service / Session</label>
-                            <asp:TextBox ID="txtServiceName" runat="server" CssClass="form-control ca-input" MaxLength="100" placeholder="e.g. Junior Badminton Clinic"></asp:TextBox>
+                            <asp:TextBox ID="txtServiceName" runat="server" ValidateRequestMode="Disabled" CssClass="form-control ca-input" MaxLength="100" placeholder="e.g. Junior Badminton Clinic"></asp:TextBox>
                             <asp:RequiredFieldValidator ID="rfvService" runat="server" ControlToValidate="txtServiceName" ErrorMessage="Service name is required." CssClass="ca-error" Display="Dynamic" />
                         </div>
 
@@ -78,7 +78,7 @@
 
                         <div class="col-md-6 col-lg-4">
                             <label class="ca-label" for="<%= txtLocation.ClientID %>">Location</label>
-                            <asp:TextBox ID="txtLocation" runat="server" CssClass="form-control ca-input" MaxLength="100" placeholder="e.g. Badminton Court A"></asp:TextBox>
+                            <asp:TextBox ID="txtLocation" runat="server" ValidateRequestMode="Disabled" CssClass="form-control ca-input" MaxLength="100" placeholder="e.g. Badminton Court A"></asp:TextBox>
                             <asp:RequiredFieldValidator ID="rfvLocation" runat="server" ControlToValidate="txtLocation" ErrorMessage="Location is required." CssClass="ca-error" Display="Dynamic" />
                         </div>
 
@@ -94,7 +94,8 @@
 
                         <div class="col-12">
                             <label class="ca-label" for="<%= txtRemarks.ClientID %>">Remarks</label>
-                            <asp:TextBox ID="txtRemarks" runat="server" CssClass="form-control ca-input" TextMode="MultiLine" Rows="3" MaxLength="250"></asp:TextBox>
+                            <asp:TextBox ID="txtRemarks" runat="server" ValidateRequestMode="Disabled" CssClass="form-control ca-input" TextMode="MultiLine" Rows="3" MaxLength="250"></asp:TextBox>
+                            <asp:RegularExpressionValidator ID="revRemarks" runat="server" ControlToValidate="txtRemarks" ValidationExpression="^[\s\S]{0,250}$" ErrorMessage="Remarks must be 250 characters or fewer." CssClass="ca-error" Display="Dynamic" />
                         </div>
 
                         <div class="col-12 d-flex gap-3">
@@ -121,7 +122,12 @@
                                             <div class="ca-muted"><%#: Eval("Specialty") %></div>
                                         </ItemTemplate>
                                     </asp:TemplateField>
-                                    <asp:BoundField DataField="ServiceName" HeaderText="Service" />
+                                    <asp:TemplateField HeaderText="Service">
+                                        <ItemTemplate>
+                                            <div><%#: Eval("ServiceName") %></div>
+                                            <div class="ca-muted ca-remarks"><%#: Eval("Remarks") %></div>
+                                        </ItemTemplate>
+                                    </asp:TemplateField>
                                     <asp:BoundField DataField="AssignedDate" HeaderText="Date" DataFormatString="{0:dd MMM yyyy}" />
                                     <asp:BoundField DataField="TimeSlot" HeaderText="Time" />
                                     <asp:BoundField DataField="Location" HeaderText="Location" />

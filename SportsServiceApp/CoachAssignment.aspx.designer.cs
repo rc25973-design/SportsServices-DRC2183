@@ -30,6 +30,7 @@ namespace SportsServiceApp
         protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvLocation;
         protected global::System.Web.UI.WebControls.DropDownList ddlStatus;
         protected global::System.Web.UI.WebControls.TextBox txtRemarks;
+        protected global::System.Web.UI.WebControls.RegularExpressionValidator revRemarks;
         protected global::System.Web.UI.WebControls.Button btnSave;
         protected global::System.Web.UI.WebControls.Button btnClear;
         protected global::System.Web.UI.WebControls.GridView gvAssignments;

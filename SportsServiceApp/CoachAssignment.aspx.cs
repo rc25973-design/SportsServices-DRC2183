@@ -21,7 +21,7 @@ namespace SportsServiceApp
                 }
                 catch (Exception ex)
                 {
-                    ShowMessage("Database Error: " + ex.Message, false);
+                    ShowDatabaseError(ex);
                 }
             }
         }
@@ -81,18 +81,21 @@ namespace SportsServiceApp
                 {
                     con.Open();
 
-                    // Block double-booking: same coach, same date and slot (ignoring cancelled and the row being edited)
+                    // Block double-booking: same coach and date, overlapping time (ignoring cancelled and the row being edited).
+                    // Slots are "HH:mm - HH:mm", so comparing the start and end text compares the times.
                     string clashQuery = @"SELECT COUNT(*) FROM CoachAssignments
-                        WHERE CoachID = @CoachID AND AssignedDate = @Date AND TimeSlot = @TimeSlot
+                        WHERE CoachID = @CoachID AND AssignedDate = @Date
+                          AND LEFT(TimeSlot, 5) < @SlotEnd AND RIGHT(TimeSlot, 5) > @SlotStart
                           AND Status <> 'Cancelled' AND AssignmentID <> @ID";
                     SqlCommand clashCmd = new SqlCommand(clashQuery, con);
                     clashCmd.Parameters.AddWithValue("@CoachID", coachId);
                     clashCmd.Parameters.AddWithValue("@Date", assignedDate);
-                    clashCmd.Parameters.AddWithValue("@TimeSlot", ddlTimeSlot.SelectedValue);
+                    clashCmd.Parameters.AddWithValue("@SlotStart", ddlTimeSlot.SelectedValue.Substring(0, 5));
+                    clashCmd.Parameters.AddWithValue("@SlotEnd", ddlTimeSlot.SelectedValue.Substring(ddlTimeSlot.SelectedValue.Length - 5));
                     clashCmd.Parameters.AddWithValue("@ID", assignmentId);
                     if (ddlStatus.SelectedValue != "Cancelled" && (int)clashCmd.ExecuteScalar() > 0)
                     {
-                        ShowMessage("Error: This coach is already assigned to that date and time slot.", false);
+                        ShowMessage("Error: This coach already has an assignment that overlaps this time. Choose another time slot or coach.", false);
                         return;
                     }
 
@@ -129,7 +132,7 @@ namespace SportsServiceApp
             }
             catch (Exception ex)
             {
-                ShowMessage("Database Error: " + ex.Message, false);
+                ShowDatabaseError(ex);
             }
         }
 
@@ -194,7 +197,7 @@ namespace SportsServiceApp
             }
             catch (Exception ex)
             {
-                ShowMessage("Database Error: " + ex.Message, false);
+                ShowDatabaseError(ex);
             }
         }
 
@@ -223,6 +226,13 @@ namespace SportsServiceApp
             txtRemarks.Text = "";
             lblFormTitle.Text = "New Assignment";
             btnSave.Text = "Assign Coach";
+        }
+
+        private void ShowDatabaseError(Exception ex)
+        {
+            // Full details go to the Visual Studio Output window, not to the user
+            System.Diagnostics.Trace.TraceError(ex.ToString());
+            ShowMessage("Database Error: The request could not be completed. Please try again.", false);
         }
 
         private void ShowMessage(string message, bool isSuccess)
