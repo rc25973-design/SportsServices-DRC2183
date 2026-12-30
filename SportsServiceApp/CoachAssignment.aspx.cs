@@ -238,7 +238,7 @@ namespace SportsServiceApp
         private void ShowMessage(string message, bool isSuccess)
         {
             lblMessage.Text = message;
-            lblMessage.CssClass = isSuccess ? "ca-alert ca-alert-success" : "ca-alert ca-alert-error";
+            lblMessage.CssClass = isSuccess ? "alert alert-success d-block rounded-0" : "alert alert-danger d-block rounded-0";
             lblMessage.Visible = true;
         }
     }

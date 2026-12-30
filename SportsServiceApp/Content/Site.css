@@ -1,90 +1,76 @@
-﻿/* Wrapping element */
-/* Set some basic padding to keep content from hitting the edges */
-.body-content {
-    margin-top: 15px;
-    padding-left: 15px;
-    padding-right: 15px;
-}
+﻿/* Shared extras on top of StyleSheetFacilitySession.css (the group look) */
 
-/* Set widths on the form inputs since otherwise they're 100% wide */
-input,
-select,
-textarea {
-    max-width: 280px;
-}
-
-/* Responsive: Portrait tablets and up */
-@media screen and (min-width: 768px) {
-    .body-content {
-        padding: 0;
-    }
-}
-
-/* Shared look: cream page, forest green, gold lines, serif headings */
-body {
-    background: #F8F5EE;
-    color: #333;
-    font-family: 'Hanken Grotesk', 'Segoe UI', sans-serif;
-}
-
-h1, h2, h3 {
-    color: #1E3A2F;
-    font-family: Marcellus, Georgia, serif;
-    font-weight: 400;
-    text-wrap: balance;
-}
-
-.site-nav {
-    position: sticky;
-    top: 0;
-    z-index: 1020;
-    padding: 0.9rem 0;
-    background: rgba(250, 247, 242, 0.88);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
-}
-
-.site-nav .site-brand {
-    color: #1E3A2F;
-    font-family: Marcellus, Georgia, serif;
-    font-size: 1.5rem;
-    text-decoration: none;
-}
-
-.site-nav .nav-link {
-    padding: 0.5rem 1rem;
-    color: #333;
-    font-size: 0.875rem;
-    font-weight: 500;
+.navbar-custom .nav-link {
+    padding: 0.5rem 0.75rem;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    letter-spacing: 1px;
     text-transform: uppercase;
 }
 
-.site-nav .nav-link:hover,
-.site-nav .nav-link:focus {
-    color: #1E3A2F;
-    text-decoration: underline;
-    text-decoration-color: #C5A059;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.45em;
+    .navbar-custom .nav-link:hover,
+    .navbar-custom .nav-link.active {
+        color: var(--accent-primary);
+    }
+
+    .navbar-custom .nav-link.active {
+        text-decoration: underline;
+        text-decoration-color: var(--accent-gold);
+        text-decoration-thickness: 2px;
+        text-underline-offset: 0.5em;
+    }
+
+a:focus-visible,
+.btn:focus-visible,
+.form-control:focus-visible,
+.form-select:focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
 }
 
-.btn {
-    padding: 0.55rem 1.5rem;
-    background: transparent;
-    border: 1px solid #2C3E35;
-    border-radius: 999px;
-    color: #1E3A2F;
+::selection {
+    background: var(--accent-gold);
+    color: var(--text-dark);
+}
+
+/* Home page module list: name and purpose, live figure, open button */
+.home-modules .list-group-item {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 1.5rem;
+    align-items: center;
+    padding: 1.25rem 1.5rem;
+    border-color: var(--border-light);
+}
+
+.home-modules h2 {
     font-weight: 600;
 }
 
-.btn:hover {
-    background: #1E3A2F;
-    border-color: #1E3A2F;
-    color: #FAF7F2;
+.home-figure {
+    font-size: 0.85rem;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
 }
 
-a:focus-visible,
-.btn:focus-visible {
-    outline: 2px solid #1E3A2F;
-    outline-offset: 3px;
+    .home-figure span {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 1.35rem;
+        font-weight: 600;
+        color: var(--accent-primary);
+    }
+
+@media (max-width: 575.98px) {
+    .home-modules .list-group-item {
+        grid-template-columns: 1fr auto;
+        gap: 0.75rem 1rem;
+    }
+
+    .home-modules .list-group-item > div {
+        grid-column: 1 / -1;
+    }
+}
+
+footer.border-top {
+    border-color: var(--border-light) !important;
 }
