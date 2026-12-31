@@ -186,6 +186,7 @@
     <Content Include="Scripts\WebForms\WebUIValidation.js" />
     <Content Include="Site.Master" />
     <Content Include="SportsFacility.aspx" />
+    <Content Include="StyleSheetActivityBooking.css" />
     <Content Include="StyleSheetFacilitySession.css" />
     <Content Include="ViewSwitcher.ascx" />
     <Content Include="Web.config" />
