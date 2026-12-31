@@ -195,6 +195,11 @@ namespace SportsServiceApp
         protected global::System.Web.UI.WebControls.Button btnReset;
 
         /// <summary>
+        /// pnlFilter control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Panel pnlFilter;
+
+        /// <summary>
         /// txtSearch control.
         /// </summary>
         /// <remarks>

@@ -135,6 +135,7 @@ body {
     font-family: Georgia, serif;
     font-size: 28px;
     font-weight: 700;
+    white-space: nowrap;
     color: #1A1A1A;
 }
 
@@ -316,4 +317,30 @@ body {
 
 .delete-link {
     color: #8B1E24;
+}
+
+@media (max-width: 820px) {
+    .navbar {
+        padding: 14px 20px;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .kpi-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .form-grid {
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    }
+
+    .card {
+        padding: 22px 18px;
+    }
+
+    .table-header,
+    .filter-bar {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
 }

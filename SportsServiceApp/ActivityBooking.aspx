@@ -3,11 +3,12 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head runat="server">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Activity Booking Management - Seri Harmoni</title>
     <link href="StyleSheetActivityBooking.css" rel="stylesheet" />
 </head>
 <body>
-    <form id="form1" runat="server">
+    <form id="form1" runat="server" defaultbutton="btnSave">
         <!-- Top Navbar -->
         <header class="navbar">
             <a class="brand" href="Default.aspx">
@@ -18,7 +19,7 @@
             <div class="nav-right">
                 <span class="staff-label">STAFF:
                     <asp:Label ID="lblStaffName" runat="server" Text="GUEST"></asp:Label></span>
-                <asp:Button ID="btnLogout" runat="server" Text="LOGOUT" CssClass="btn-outline" OnClick="btnLogout_Click" CausesValidation="false" />
+                <asp:Button ID="btnLogout" runat="server" Text="LOGOUT" CssClass="btn-outline" OnClick="btnLogout_Click" CausesValidation="false" UseSubmitBehavior="false" />
             </div>
         </header>
 
@@ -60,35 +61,35 @@
 
                 <div class="form-grid">
                     <div class="form-group">
-                        <label>FACILITY SESSION</label>
+                        <label for="ddlSession">FACILITY SESSION</label>
                         <asp:DropDownList ID="ddlSession" runat="server" CssClass="form-control"></asp:DropDownList>
                     </div>
                     <div class="form-group">
-                        <label>MEMBER NAME</label>
+                        <label for="txtMemberName">MEMBER NAME</label>
                         <asp:TextBox ID="txtMemberName" runat="server" MaxLength="100" CssClass="form-control" placeholder="e.g. Ahmad Faiz"></asp:TextBox>
                     </div>
                     <div class="form-group">
-                        <label>MEMBER EMAIL</label>
+                        <label for="txtMemberEmail">MEMBER EMAIL</label>
                         <asp:TextBox ID="txtMemberEmail" runat="server" MaxLength="100" TextMode="Email" CssClass="form-control" placeholder="e.g. faiz@email.com"></asp:TextBox>
                     </div>
                     <div class="form-group">
-                        <label>PHONE NUMBER</label>
+                        <label for="txtPhone">PHONE NUMBER</label>
                         <asp:TextBox ID="txtPhone" runat="server" MaxLength="20" CssClass="form-control" placeholder="e.g. 012-3456789"></asp:TextBox>
                     </div>
                     <div class="form-group">
-                        <label>BOOKING DATE</label>
+                        <label for="txtBookingDate">BOOKING DATE</label>
                         <asp:TextBox ID="txtBookingDate" runat="server" TextMode="Date" CssClass="form-control"></asp:TextBox>
                     </div>
                     <div class="form-group">
-                        <label>PARTICIPANTS</label>
+                        <label for="txtParticipants">PARTICIPANTS</label>
                         <asp:TextBox ID="txtParticipants" runat="server" TextMode="Number" CssClass="form-control" Text="1"></asp:TextBox>
                     </div>
                     <div class="form-group">
-                        <label>TOTAL FEE (RM)</label>
+                        <label for="txtTotalFee">TOTAL FEE (RM)</label>
                         <asp:TextBox ID="txtTotalFee" runat="server" CssClass="form-control" placeholder="e.g. 50.00"></asp:TextBox>
                     </div>
                     <div class="form-group">
-                        <label>BOOKING STATUS</label>
+                        <label for="ddlStatus">BOOKING STATUS</label>
                         <asp:DropDownList ID="ddlStatus" runat="server" CssClass="form-control">
                             <asp:ListItem Text="Confirmed" Value="Confirmed"></asp:ListItem>
                             <asp:ListItem Text="Pending" Value="Pending"></asp:ListItem>
@@ -107,16 +108,16 @@
             <section class="card">
                 <div class="table-header">
                     <h2 class="card-title" style="margin: 0;">Booking Schedule Overview</h2>
-                    <div class="filter-bar">
-                        <asp:TextBox ID="txtSearch" runat="server" CssClass="form-control search-input" placeholder="Search member or facility..."></asp:TextBox>
-                        <asp:DropDownList ID="ddlFilterStatus" runat="server" CssClass="form-control filter-select" AutoPostBack="true" OnSelectedIndexChanged="btnSearch_Click">
+                    <asp:Panel ID="pnlFilter" runat="server" CssClass="filter-bar" DefaultButton="btnSearch">
+                        <asp:TextBox ID="txtSearch" runat="server" aria-label="Search member or facility" CssClass="form-control search-input" placeholder="Search member or facility..."></asp:TextBox>
+                        <asp:DropDownList ID="ddlFilterStatus" runat="server" aria-label="Filter by status" CssClass="form-control filter-select" AutoPostBack="true" OnSelectedIndexChanged="btnSearch_Click">
                             <asp:ListItem Text="All Status" Value=""></asp:ListItem>
                             <asp:ListItem Text="Confirmed" Value="Confirmed"></asp:ListItem>
                             <asp:ListItem Text="Pending" Value="Pending"></asp:ListItem>
                             <asp:ListItem Text="Cancelled" Value="Cancelled"></asp:ListItem>
                         </asp:DropDownList>
                         <asp:Button ID="btnSearch" runat="server" Text="Search" CssClass="btn-secondary" OnClick="btnSearch_Click" />
-                    </div>
+                    </asp:Panel>
                 </div>
 
                 <div class="table-responsive">

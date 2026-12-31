@@ -13,6 +13,7 @@ namespace SportsServiceApp
         {
             lblFacilityCount.Text = CountOf("SELECT COUNT(*) FROM SportsFacilities");
             lblSessionCount.Text = CountOf("SELECT COUNT(*) FROM FacilitySessions WHERE Status IN ('Scheduled', 'Ongoing')");
+            lblBookingCount.Text = CountOf("SELECT COUNT(*) FROM ActivityBookings WHERE BookingStatus IN ('Confirmed', 'Pending')");
             lblCoachCount.Text = CountOf("SELECT COUNT(*) FROM CoachAssignments WHERE Status IN ('Scheduled', 'Ongoing')");
         }
 

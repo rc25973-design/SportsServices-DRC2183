@@ -44,7 +44,7 @@
                             <h2 class="h5 mb-1">Activity Booking</h2>
                             <p class="small text-muted mb-0">Book guests into activities and sessions.</p>
                         </div>
-                        <span class="home-figure text-muted">Not set up yet</span>
+                        <span class="home-figure"><asp:Label ID="lblBookingCount" runat="server" Text="-" /> active</span>
                         <a class="btn btn-outline-secondary btn-sm" runat="server" href="~/ActivityBooking">Open</a>
                     </li>
                     <li class="list-group-item">

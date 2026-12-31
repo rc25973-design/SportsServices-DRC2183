@@ -34,6 +34,11 @@ namespace SportsServiceApp
         {
             if (!IsPostBack)
             {
+                if (Session["BookingMsg"] != null)
+                {
+                    ShowMessage(Session["BookingMsg"].ToString(), true);
+                    Session.Remove("BookingMsg");
+                }
                 LoadSessions();
                 LoadKPI();
                 LoadBookings();
@@ -46,9 +51,10 @@ namespace SportsServiceApp
             {
                 string query = @"SELECT s.SessionID,
                                  f.FacilityName + ' - ' + CONVERT(VARCHAR(11), s.SessionDate, 106)
-                                 + ' ' + CONVERT(VARCHAR(5), s.StartTime, 108) + ' (' + s.Status + ')' AS DisplayText
+                                 + ' ' + CONVERT(VARCHAR(5), s.StartTime, 108) + ' (' + CAST(s.MaxSlots - s.BookedSlots AS VARCHAR(10)) + ' slots left)' AS DisplayText
                                  FROM dbo.FacilitySessions s
                                  INNER JOIN dbo.SportsFacilities f ON f.FacilityID = s.FacilityID
+                                 WHERE s.Status IN ('Scheduled', 'Ongoing')
                                  ORDER BY s.SessionDate, s.StartTime";
 
                 SqlDataAdapter da = new SqlDataAdapter(query, conn);
@@ -134,6 +140,8 @@ namespace SportsServiceApp
         {
             if (string.IsNullOrEmpty(ddlSession.SelectedValue) ||
                 string.IsNullOrWhiteSpace(txtMemberName.Text) ||
+                string.IsNullOrWhiteSpace(txtMemberEmail.Text) ||
+                string.IsNullOrWhiteSpace(txtPhone.Text) ||
                 string.IsNullOrWhiteSpace(txtBookingDate.Text) ||
                 string.IsNullOrWhiteSpace(txtTotalFee.Text))
             {
@@ -161,50 +169,117 @@ namespace SportsServiceApp
                 return;
             }
 
+            bool isNew = string.IsNullOrEmpty(hfBookingID.Value);
+            int sessionId = Convert.ToInt32(ddlSession.SelectedValue);
+
             using (SqlConnection conn = new SqlConnection(ConnStr))
             {
-                SqlCommand cmd;
-                if (string.IsNullOrEmpty(hfBookingID.Value))
-                {
-                    string query = @"INSERT INTO dbo.ActivityBookings
-                                     (SessionID, MemberName, MemberEmail, PhoneNumber, BookingDate, ParticipantsCount, TotalFee, BookingStatus)
-                                     VALUES (@SessionID, @MemberName, @MemberEmail, @PhoneNumber, @BookingDate, @Participants, @TotalFee, @Status)";
-                    cmd = new SqlCommand(query, conn);
-                }
-                else
-                {
-                    string query = @"UPDATE dbo.ActivityBookings SET
-                                     SessionID = @SessionID,
-                                     MemberName = @MemberName,
-                                     MemberEmail = @MemberEmail,
-                                     PhoneNumber = @PhoneNumber,
-                                     BookingDate = @BookingDate,
-                                     ParticipantsCount = @Participants,
-                                     TotalFee = @TotalFee,
-                                     BookingStatus = @Status
-                                     WHERE BookingID = @BookingID";
-                    cmd = new SqlCommand(query, conn);
-                    cmd.Parameters.AddWithValue("@BookingID", Convert.ToInt32(hfBookingID.Value));
-                }
-
-                cmd.Parameters.AddWithValue("@SessionID", Convert.ToInt32(ddlSession.SelectedValue));
-                cmd.Parameters.AddWithValue("@MemberName", txtMemberName.Text.Trim());
-                cmd.Parameters.AddWithValue("@MemberEmail", txtMemberEmail.Text.Trim());
-                cmd.Parameters.AddWithValue("@PhoneNumber", txtPhone.Text.Trim());
-                cmd.Parameters.AddWithValue("@BookingDate", bookingDate);
-                cmd.Parameters.AddWithValue("@Participants", participants);
-                cmd.Parameters.AddWithValue("@TotalFee", totalFee);
-                cmd.Parameters.AddWithValue("@Status", ddlStatus.SelectedValue);
-
                 conn.Open();
-                cmd.ExecuteNonQuery();
+                // Booking and slot count change together. Leaving without Commit undoes both.
+                using (SqlTransaction tran = conn.BeginTransaction())
+                {
+                    string query;
+                    int oldSessionId = 0;
+                    if (isNew)
+                    {
+                        query = @"INSERT INTO dbo.ActivityBookings
+                                  (SessionID, MemberName, MemberEmail, PhoneNumber, BookingDate, ParticipantsCount, TotalFee, BookingStatus)
+                                  VALUES (@SessionID, @MemberName, @MemberEmail, @PhoneNumber, @BookingDate, @Participants, @TotalFee, @Status)";
+                    }
+                    else
+                    {
+                        query = @"UPDATE dbo.ActivityBookings SET
+                                  SessionID = @SessionID,
+                                  MemberName = @MemberName,
+                                  MemberEmail = @MemberEmail,
+                                  PhoneNumber = @PhoneNumber,
+                                  BookingDate = @BookingDate,
+                                  ParticipantsCount = @Participants,
+                                  TotalFee = @TotalFee,
+                                  BookingStatus = @Status
+                                  WHERE BookingID = @BookingID";
+
+                        oldSessionId = ReleaseSlots(conn, tran, Convert.ToInt32(hfBookingID.Value));
+                        if (oldSessionId == 0)
+                        {
+                            ShowMessage("This booking no longer exists. Reset the form and add it again.", false);
+                            return;
+                        }
+                    }
+
+                    if (ddlStatus.SelectedValue != "Cancelled" &&
+                        !TakeSlots(conn, tran, sessionId, participants, sessionId != oldSessionId))
+                    {
+                        ShowMessage("Not enough slots left in this session, or the session is closed.", false);
+                        return;
+                    }
+
+                    SqlCommand cmd = new SqlCommand(query, conn, tran);
+                    if (!isNew)
+                        cmd.Parameters.AddWithValue("@BookingID", Convert.ToInt32(hfBookingID.Value));
+                    cmd.Parameters.AddWithValue("@SessionID", sessionId);
+                    cmd.Parameters.AddWithValue("@MemberName", txtMemberName.Text.Trim());
+                    cmd.Parameters.AddWithValue("@MemberEmail", txtMemberEmail.Text.Trim());
+                    cmd.Parameters.AddWithValue("@PhoneNumber", txtPhone.Text.Trim());
+                    cmd.Parameters.AddWithValue("@BookingDate", bookingDate);
+                    cmd.Parameters.AddWithValue("@Participants", participants);
+                    cmd.Parameters.AddWithValue("@TotalFee", totalFee);
+                    cmd.Parameters.AddWithValue("@Status", ddlStatus.SelectedValue);
+                    cmd.ExecuteNonQuery();
+                    tran.Commit();
+                }
             }
 
-            ShowMessage(string.IsNullOrEmpty(hfBookingID.Value) ? "Booking added successfully." : "Booking updated successfully.", true);
-            ResetForm();
-            LoadSessions();
-            LoadKPI();
-            LoadBookings();
+            RedirectWithMessage(isNew ? "Booking added successfully." : "Booking updated successfully.");
+        }
+
+        // Gives a booking's slots back to its session. Returns the session ID, or 0 if the booking is gone.
+        private int ReleaseSlots(SqlConnection conn, SqlTransaction tran, int bookingId)
+        {
+            int sessionId, participants;
+            string status;
+            SqlCommand cmd = new SqlCommand(@"SELECT SessionID, ParticipantsCount, BookingStatus
+                                              FROM dbo.ActivityBookings WITH (UPDLOCK) WHERE BookingID = @BookingID", conn, tran);
+            cmd.Parameters.AddWithValue("@BookingID", bookingId);
+            using (SqlDataReader dr = cmd.ExecuteReader())
+            {
+                if (!dr.Read()) return 0;
+                sessionId = Convert.ToInt32(dr["SessionID"]);
+                participants = Convert.ToInt32(dr["ParticipantsCount"]);
+                status = dr["BookingStatus"].ToString();
+            }
+
+            if (status != "Cancelled")
+            {
+                cmd = new SqlCommand(@"UPDATE dbo.FacilitySessions
+                                       SET BookedSlots = CASE WHEN BookedSlots > @Pax THEN BookedSlots - @Pax ELSE 0 END
+                                       WHERE SessionID = @SessionID", conn, tran);
+                cmd.Parameters.AddWithValue("@Pax", participants);
+                cmd.Parameters.AddWithValue("@SessionID", sessionId);
+                cmd.ExecuteNonQuery();
+            }
+            return sessionId;
+        }
+
+        // Returns false when the session is full, or closed and mustBeOpen is true.
+        private bool TakeSlots(SqlConnection conn, SqlTransaction tran, int sessionId, int participants, bool mustBeOpen)
+        {
+            string query = @"UPDATE dbo.FacilitySessions SET BookedSlots = BookedSlots + @Pax
+                             WHERE SessionID = @SessionID AND @Pax <= MaxSlots - BookedSlots";
+            if (mustBeOpen)
+                query += " AND Status IN ('Scheduled', 'Ongoing')";
+
+            SqlCommand cmd = new SqlCommand(query, conn, tran);
+            cmd.Parameters.AddWithValue("@Pax", participants);
+            cmd.Parameters.AddWithValue("@SessionID", sessionId);
+            return cmd.ExecuteNonQuery() == 1;
+        }
+
+        // Reloads the page so that a browser refresh does not save the booking twice.
+        private void RedirectWithMessage(string message)
+        {
+            Session["BookingMsg"] = message;
+            Response.Redirect("~/ActivityBooking");
         }
 
         protected void gvBookings_RowCommand(object sender, GridViewCommandEventArgs e)
@@ -248,21 +323,24 @@ namespace SportsServiceApp
             {
                 using (SqlConnection conn = new SqlConnection(ConnStr))
                 {
-                    SqlCommand cmd = new SqlCommand("DELETE FROM dbo.ActivityBookings WHERE BookingID = @BookingID", conn);
-                    cmd.Parameters.AddWithValue("@BookingID", bookingId);
                     conn.Open();
-                    cmd.ExecuteNonQuery();
+                    using (SqlTransaction tran = conn.BeginTransaction())
+                    {
+                        ReleaseSlots(conn, tran, bookingId);
+                        SqlCommand cmd = new SqlCommand("DELETE FROM dbo.ActivityBookings WHERE BookingID = @BookingID", conn, tran);
+                        cmd.Parameters.AddWithValue("@BookingID", bookingId);
+                        cmd.ExecuteNonQuery();
+                        tran.Commit();
+                    }
                 }
 
-                ShowMessage("Booking deleted successfully.", true);
-                LoadSessions();
-                LoadKPI();
-                LoadBookings();
+                RedirectWithMessage("Booking deleted successfully.");
             }
         }
 
         protected void btnSearch_Click(object sender, EventArgs e)
         {
+            pnlMessage.Visible = false;
             LoadBookings();
         }
 

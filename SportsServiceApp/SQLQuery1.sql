@@ -14,6 +14,11 @@ BEGIN
     );
 END;
 
+-- Run SQLQuery3.sql first. This stops a session from being deleted while it still has bookings.
+IF OBJECT_ID('dbo.FK_ActivityBookings_Session', 'F') IS NULL
+    ALTER TABLE dbo.ActivityBookings ADD CONSTRAINT FK_ActivityBookings_Session
+        FOREIGN KEY (SessionID) REFERENCES dbo.FacilitySessions(SessionID);
+
 IF NOT EXISTS (SELECT 1 FROM dbo.ActivityBookings)
 BEGIN
     INSERT INTO dbo.ActivityBookings
