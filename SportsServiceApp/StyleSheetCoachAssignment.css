@@ -1,0 +1,16 @@
+﻿/* Coach Assignment page. Main look comes from StyleSheetFacilitySession.css and Content/Site.css */
+
+/* Keep time slot and action buttons on one line */
+#gvAssignments td:nth-child(5),
+#gvAssignments td:last-child {
+    white-space: nowrap;
+}
+
+.ca-remarks {
+    max-width: 22rem;
+    white-space: normal;
+}
+
+.ca-remarks:empty {
+    display: none;
+}

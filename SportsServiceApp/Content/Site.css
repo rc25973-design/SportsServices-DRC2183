@@ -1,21 +1,99 @@
-﻿/* Wrapping element */
-/* Set some basic padding to keep content from hitting the edges */
-.body-content {
-    margin-top: 15px;
-    padding-left: 15px;
-    padding-right: 15px;
+/* Shared extras on top of StyleSheetFacilitySession.css (the group look) */
+
+.navbar-custom .nav-link {
+    padding: 0.5rem 0.75rem;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
 }
 
-/* Set widths on the form inputs since otherwise they're 100% wide */
-input,
-select,
-textarea {
-    max-width: 280px;
-}
-
-/* Responsive: Portrait tablets and up */
-@media screen and (min-width: 768px) {
-    .body-content {
-        padding: 0;
+    .navbar-custom .nav-link:hover,
+    .navbar-custom .nav-link.active {
+        color: var(--accent-primary);
     }
+
+    .navbar-custom .nav-link.active {
+        text-decoration: underline;
+        text-decoration-color: var(--accent-gold);
+        text-decoration-thickness: 2px;
+        text-underline-offset: 0.5em;
+    }
+
+a:focus-visible,
+.btn:focus-visible,
+.form-control:focus-visible,
+.form-select:focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+}
+
+::selection {
+    background: var(--accent-gold);
+    color: var(--text-dark);
+}
+
+/* Home page module list: name and purpose, live figure, open button */
+.home-modules .list-group-item {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 1.5rem;
+    align-items: center;
+    padding: 1.25rem 1.5rem;
+    border-color: var(--border-light);
+}
+
+.home-modules h2 {
+    font-weight: 600;
+}
+
+.home-figure {
+    font-size: 0.85rem;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+    .home-figure span {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 1.35rem;
+        font-weight: 600;
+        color: var(--accent-primary);
+    }
+
+@media (max-width: 575.98px) {
+    .home-modules .list-group-item {
+        grid-template-columns: 1fr auto;
+        gap: 0.75rem 1rem;
+    }
+
+    .home-modules .list-group-item > div {
+        grid-column: 1 / -1;
+    }
+}
+
+/* Keep the dark red when a button is pressed or focused (Bootstrap would turn it blue) */
+.btn-primary {
+    --bs-btn-active-bg: #6B151A;
+    --bs-btn-active-border-color: #6B151A;
+    --bs-btn-disabled-bg: var(--accent-primary);
+    --bs-btn-disabled-border-color: var(--accent-primary);
+    --bs-btn-focus-shadow-rgb: 139, 30, 36;
+}
+
+    .btn-primary:focus,
+    .btn-primary:active,
+    .btn-primary:focus-visible {
+        background-color: #6B151A;
+        border-color: #6B151A;
+        color: #FFFFFF;
+    }
+
+.navbar-custom .staff-name {
+    font-size: 0.8rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+footer.border-top {
+    border-color: var(--border-light) !important;
 }

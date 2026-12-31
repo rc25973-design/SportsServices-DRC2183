@@ -13,5 +13,20 @@ namespace SportsServiceApp
 
     public partial class _Default
     {
+
+        /// <summary>
+        /// lblFacilityCount control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Label lblFacilityCount;
+
+        /// <summary>
+        /// lblSessionCount control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Label lblSessionCount;
+
+        /// <summary>
+        /// lblCoachCount control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Label lblCoachCount;
     }
 }
