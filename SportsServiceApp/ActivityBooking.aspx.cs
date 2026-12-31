@@ -8,7 +8,16 @@ namespace SportsServiceApp
 {
     public partial class ActivityBooking : System.Web.UI.Page
     {
-        string connStr = ConfigurationManager.ConnectionStrings["SportsDBConn"].ConnectionString;
+        private string ConnStr
+        {
+            get
+            {
+                var setting = ConfigurationManager.ConnectionStrings["SportsDBConn"];
+                if (setting == null || string.IsNullOrWhiteSpace(setting.ConnectionString))
+                    throw new InvalidOperationException("Missing connection string 'SportsDBConn' in Web.config.");
+                return setting.ConnectionString;
+            }
+        }
 
         protected void Page_Load(object sender, EventArgs e)
         {
@@ -27,16 +36,26 @@ namespace SportsServiceApp
 
         private void LoadSessions()
         {
-            using (SqlConnection conn = new SqlConnection(connStr))
+            using (SqlConnection conn = new SqlConnection(ConnStr))
             {
-                string query = @"SELECT s.SessionID, 
-                                 f.FacilityName + ' - ' + CONVERT(VARCHAR(10), s.SessionDate, 103) + ' (' + s.SessionType + ')' AS DisplayText
-                                 FROM FacilitySessions s
-                                 INNER JOIN SportsFacilities f ON s.FacilityID = f.FacilityID
-                                 ORDER BY s.SessionDate ASC";
+                string query = @"SELECT DISTINCT SessionID,
+                                 'Session #' + CAST(SessionID AS VARCHAR(10)) AS DisplayText
+                                 FROM dbo.ActivityBookings
+                                 ORDER BY SessionID ASC";
+
                 SqlDataAdapter da = new SqlDataAdapter(query, conn);
                 DataTable dt = new DataTable();
                 da.Fill(dt);
+
+                if (dt.Rows.Count == 0)
+                {
+                    dt.Columns.Add("SessionID", typeof(int));
+                    dt.Columns.Add("DisplayText", typeof(string));
+                    for (int i = 1; i <= 4; i++)
+                    {
+                        dt.Rows.Add(i, "Session #" + i);
+                    }
+                }
 
                 ddlSession.DataSource = dt;
                 ddlSession.DataTextField = "DisplayText";
@@ -48,46 +67,53 @@ namespace SportsServiceApp
 
         private void LoadKPI()
         {
-            using (SqlConnection conn = new SqlConnection(connStr))
+            using (SqlConnection conn = new SqlConnection(ConnStr))
             {
-                string query = @"SELECT 
+                string query = @"SELECT
                                  COUNT(*) AS TotalBookings,
                                  ISNULL(SUM(ParticipantsCount), 0) AS TotalParticipants,
                                  ISNULL(SUM(CASE WHEN BookingStatus = 'Confirmed' THEN TotalFee ELSE 0 END), 0) AS TotalRevenue
-                                 FROM ActivityBookings";
+                                 FROM dbo.ActivityBookings";
+
                 SqlCommand cmd = new SqlCommand(query, conn);
                 conn.Open();
-                SqlDataReader dr = cmd.ExecuteReader();
-                if (dr.Read())
+                using (SqlDataReader dr = cmd.ExecuteReader())
                 {
-                    lblTotalBookings.Text = dr["TotalBookings"].ToString();
-                    lblTotalParticipants.Text = dr["TotalParticipants"].ToString();
-                    lblTotalRevenue.Text = "RM " + Convert.ToDecimal(dr["TotalRevenue"]).ToString("N2");
+                    if (dr.Read())
+                    {
+                        lblTotalBookings.Text = dr["TotalBookings"].ToString();
+                        lblTotalParticipants.Text = dr["TotalParticipants"].ToString();
+                        lblTotalRevenue.Text = "RM " + Convert.ToDecimal(dr["TotalRevenue"]).ToString("N2");
+                    }
                 }
             }
         }
 
         private void LoadBookings()
         {
-            using (SqlConnection conn = new SqlConnection(connStr))
+            using (SqlConnection conn = new SqlConnection(ConnStr))
             {
-                string query = @"SELECT b.BookingID, f.FacilityName, b.MemberName, b.PhoneNumber, 
-                                 b.BookingDate, b.ParticipantsCount, b.TotalFee, b.BookingStatus
-                                 FROM ActivityBookings b
-                                 INNER JOIN FacilitySessions s ON b.SessionID = s.SessionID
-                                 INNER JOIN SportsFacilities f ON s.FacilityID = f.FacilityID
+                string query = @"SELECT BookingID,
+                                 ('Session #' + CAST(SessionID AS VARCHAR(10))) AS FacilityName,
+                                 MemberName,
+                                 PhoneNumber,
+                                 BookingDate,
+                                 ParticipantsCount,
+                                 TotalFee,
+                                 BookingStatus
+                                 FROM dbo.ActivityBookings
                                  WHERE 1=1";
 
                 if (!string.IsNullOrWhiteSpace(txtSearch.Text))
                 {
-                    query += " AND (b.MemberName LIKE @Search OR f.FacilityName LIKE @Search)";
+                    query += " AND (MemberName LIKE @Search OR CAST(SessionID AS VARCHAR(10)) LIKE @Search)";
                 }
                 if (!string.IsNullOrEmpty(ddlFilterStatus.SelectedValue))
                 {
-                    query += " AND b.BookingStatus = @Status";
+                    query += " AND BookingStatus = @Status";
                 }
 
-                query += " ORDER BY b.BookingID DESC";
+                query += " ORDER BY BookingID DESC";
 
                 SqlCommand cmd = new SqlCommand(query, conn);
                 if (!string.IsNullOrWhiteSpace(txtSearch.Text))
@@ -115,24 +141,27 @@ namespace SportsServiceApp
                 return;
             }
 
-            using (SqlConnection conn = new SqlConnection(connStr))
+            using (SqlConnection conn = new SqlConnection(ConnStr))
             {
                 SqlCommand cmd;
                 if (string.IsNullOrEmpty(hfBookingID.Value))
                 {
-                    // INSERT
-                    string query = @"INSERT INTO ActivityBookings 
+                    string query = @"INSERT INTO dbo.ActivityBookings
                                      (SessionID, MemberName, MemberEmail, PhoneNumber, BookingDate, ParticipantsCount, TotalFee, BookingStatus)
                                      VALUES (@SessionID, @MemberName, @MemberEmail, @PhoneNumber, @BookingDate, @Participants, @TotalFee, @Status)";
                     cmd = new SqlCommand(query, conn);
                 }
                 else
                 {
-                    // UPDATE
-                    string query = @"UPDATE ActivityBookings SET 
-                                     SessionID = @SessionID, MemberName = @MemberName, MemberEmail = @MemberEmail,
-                                     PhoneNumber = @PhoneNumber, BookingDate = @BookingDate, ParticipantsCount = @Participants,
-                                     TotalFee = @TotalFee, BookingStatus = @Status
+                    string query = @"UPDATE dbo.ActivityBookings SET
+                                     SessionID = @SessionID,
+                                     MemberName = @MemberName,
+                                     MemberEmail = @MemberEmail,
+                                     PhoneNumber = @PhoneNumber,
+                                     BookingDate = @BookingDate,
+                                     ParticipantsCount = @Participants,
+                                     TotalFee = @TotalFee,
+                                     BookingStatus = @Status
                                      WHERE BookingID = @BookingID";
                     cmd = new SqlCommand(query, conn);
                     cmd.Parameters.AddWithValue("@BookingID", Convert.ToInt32(hfBookingID.Value));
@@ -153,6 +182,7 @@ namespace SportsServiceApp
 
             ShowMessage(string.IsNullOrEmpty(hfBookingID.Value) ? "Booking added successfully." : "Booking updated successfully.", true);
             ResetForm();
+            LoadSessions();
             LoadKPI();
             LoadBookings();
         }
@@ -163,39 +193,49 @@ namespace SportsServiceApp
 
             if (e.CommandName == "EditRow")
             {
-                using (SqlConnection conn = new SqlConnection(connStr))
+                using (SqlConnection conn = new SqlConnection(ConnStr))
                 {
-                    SqlCommand cmd = new SqlCommand("SELECT * FROM ActivityBookings WHERE BookingID = @BookingID", conn);
+                    SqlCommand cmd = new SqlCommand("SELECT * FROM dbo.ActivityBookings WHERE BookingID = @BookingID", conn);
                     cmd.Parameters.AddWithValue("@BookingID", bookingId);
                     conn.Open();
-                    SqlDataReader dr = cmd.ExecuteReader();
-                    if (dr.Read())
+                    using (SqlDataReader dr = cmd.ExecuteReader())
                     {
-                        hfBookingID.Value = dr["BookingID"].ToString();
-                        ddlSession.SelectedValue = dr["SessionID"].ToString();
-                        txtMemberName.Text = dr["MemberName"].ToString();
-                        txtMemberEmail.Text = dr["MemberEmail"].ToString();
-                        txtPhone.Text = dr["PhoneNumber"].ToString();
-                        txtBookingDate.Text = Convert.ToDateTime(dr["BookingDate"]).ToString("yyyy-MM-dd");
-                        txtParticipants.Text = dr["ParticipantsCount"].ToString();
-                        txtTotalFee.Text = dr["TotalFee"].ToString();
-                        ddlStatus.SelectedValue = dr["BookingStatus"].ToString();
+                        if (dr.Read())
+                        {
+                            hfBookingID.Value = dr["BookingID"].ToString();
+                            string sessionVal = dr["SessionID"].ToString();
+                            if (ddlSession.Items.FindByValue(sessionVal) == null)
+                            {
+                                ddlSession.Items.Add(new ListItem("Session #" + sessionVal, sessionVal));
+                            }
+                            ddlSession.SelectedValue = sessionVal;
 
-                        lblFormTitle.Text = "Edit Activity Booking (ID: #" + bookingId + ")";
-                        btnSave.Text = "UPDATE BOOKING";
+                            txtMemberName.Text = dr["MemberName"].ToString();
+                            txtMemberEmail.Text = dr["MemberEmail"].ToString();
+                            txtPhone.Text = dr["PhoneNumber"].ToString();
+                            txtBookingDate.Text = Convert.ToDateTime(dr["BookingDate"]).ToString("yyyy-MM-dd");
+                            txtParticipants.Text = dr["ParticipantsCount"].ToString();
+                            txtTotalFee.Text = dr["TotalFee"].ToString();
+                            ddlStatus.SelectedValue = dr["BookingStatus"].ToString();
+
+                            lblFormTitle.Text = "Edit Activity Booking (ID: #" + bookingId + ")";
+                            btnSave.Text = "UPDATE BOOKING";
+                        }
                     }
                 }
             }
             else if (e.CommandName == "DeleteRow")
             {
-                using (SqlConnection conn = new SqlConnection(connStr))
+                using (SqlConnection conn = new SqlConnection(ConnStr))
                 {
-                    SqlCommand cmd = new SqlCommand("DELETE FROM ActivityBookings WHERE BookingID = @BookingID", conn);
+                    SqlCommand cmd = new SqlCommand("DELETE FROM dbo.ActivityBookings WHERE BookingID = @BookingID", conn);
                     cmd.Parameters.AddWithValue("@BookingID", bookingId);
                     conn.Open();
                     cmd.ExecuteNonQuery();
                 }
+
                 ShowMessage("Booking deleted successfully.", true);
+                LoadSessions();
                 LoadKPI();
                 LoadBookings();
             }
