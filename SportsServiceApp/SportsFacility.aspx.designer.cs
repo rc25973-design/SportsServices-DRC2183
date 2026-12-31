@@ -42,40 +42,40 @@ namespace SportsServiceApp
         protected global::System.Web.UI.WebControls.Button btnLogout;
 
         /// <summary>
-        /// lblMessage control.
+        /// lblMsg control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblMessage;
+        protected global::System.Web.UI.WebControls.Label lblMsg;
 
         /// <summary>
-        /// lblTotalFacilities control.
+        /// lblTotal control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblTotalFacilities;
+        protected global::System.Web.UI.WebControls.Label lblTotal;
 
         /// <summary>
-        /// lblActiveFacilities control.
+        /// lblActive control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblActiveFacilities;
+        protected global::System.Web.UI.WebControls.Label lblActive;
 
         /// <summary>
-        /// lblAvgRate control.
+        /// lblAvg control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblAvgRate;
+        protected global::System.Web.UI.WebControls.Label lblAvg;
 
         /// <summary>
         /// lblFormTitle control.
@@ -87,121 +87,112 @@ namespace SportsServiceApp
         protected global::System.Web.UI.WebControls.Label lblFormTitle;
 
         /// <summary>
-        /// hfFacilityID control.
+        /// pnlForm control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.HiddenField hfFacilityID;
+        protected global::System.Web.UI.WebControls.Panel pnlForm;
 
         /// <summary>
-        /// txtFacilityName control.
+        /// hfId control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtFacilityName;
+        protected global::System.Web.UI.WebControls.HiddenField hfId;
 
         /// <summary>
-        /// rfvFacilityName control.
+        /// txtName control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvFacilityName;
+        protected global::System.Web.UI.WebControls.TextBox txtName;
 
         /// <summary>
-        /// revFacilityName control.
+        /// rfvName control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.RegularExpressionValidator revFacilityName;
+        protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvName;
 
         /// <summary>
-        /// ddlFacilityType control.
+        /// ddlType control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.DropDownList ddlFacilityType;
+        protected global::System.Web.UI.WebControls.DropDownList ddlType;
 
         /// <summary>
-        /// rfvFacilityType control.
+        /// rfvType control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvFacilityType;
+        protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvType;
 
         /// <summary>
-        /// txtLocationZone control.
+        /// txtZone control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtLocationZone;
+        protected global::System.Web.UI.WebControls.TextBox txtZone;
 
         /// <summary>
-        /// rfvLocationZone control.
+        /// rfvZone control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvLocationZone;
+        protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvZone;
 
         /// <summary>
-        /// revLocationZone control.
+        /// txtCap control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.RegularExpressionValidator revLocationZone;
+        protected global::System.Web.UI.WebControls.TextBox txtCap;
 
         /// <summary>
-        /// txtMaxCapacity control.
+        /// rfvCap control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtMaxCapacity;
+        protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvCap;
 
         /// <summary>
-        /// rfvCapacity control.
+        /// rvCap control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvCapacity;
+        protected global::System.Web.UI.WebControls.RangeValidator rvCap;
 
         /// <summary>
-        /// rvCapacity control.
+        /// txtRate control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.RangeValidator rvCapacity;
-
-        /// <summary>
-        /// txtHourlyRate control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtHourlyRate;
+        protected global::System.Web.UI.WebControls.TextBox txtRate;
 
         /// <summary>
         /// rfvRate control.
@@ -249,148 +240,166 @@ namespace SportsServiceApp
         protected global::System.Web.UI.WebControls.Button btnClear;
 
         /// <summary>
-        /// ddlEstFacility control.
+        /// pnlCalc control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.DropDownList ddlEstFacility;
+        protected global::System.Web.UI.WebControls.Panel pnlCalc;
 
         /// <summary>
-        /// rfvEstFacility control.
+        /// ddlCalcFacility control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvEstFacility;
+        protected global::System.Web.UI.WebControls.DropDownList ddlCalcFacility;
 
         /// <summary>
-        /// txtEstHours control.
+        /// rfvCalcFacility control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtEstHours;
+        protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvCalcFacility;
 
         /// <summary>
-        /// rfvEstHours control.
+        /// txtHours control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvEstHours;
+        protected global::System.Web.UI.WebControls.TextBox txtHours;
 
         /// <summary>
-        /// rvEstHours control.
+        /// rfvHours control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.RangeValidator rvEstHours;
+        protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvHours;
 
         /// <summary>
-        /// ddlEstCategory control.
+        /// rvHours control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.DropDownList ddlEstCategory;
+        protected global::System.Web.UI.WebControls.RangeValidator rvHours;
 
         /// <summary>
-        /// chkPeakHour control.
+        /// ddlCategory control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.CheckBox chkPeakHour;
+        protected global::System.Web.UI.WebControls.DropDownList ddlCategory;
 
         /// <summary>
-        /// btnCalculate control.
+        /// chkPeak control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Button btnCalculate;
+        protected global::System.Web.UI.WebControls.CheckBox chkPeak;
 
         /// <summary>
-        /// pnlEstimateResult control.
+        /// btnCalc control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Panel pnlEstimateResult;
+        protected global::System.Web.UI.WebControls.Button btnCalc;
 
         /// <summary>
-        /// lblEstSummary control.
+        /// pnlResult control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblEstSummary;
+        protected global::System.Web.UI.WebControls.Panel pnlResult;
 
         /// <summary>
-        /// lblEstBase control.
+        /// lblInfo control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblEstBase;
+        protected global::System.Web.UI.WebControls.Label lblInfo;
 
         /// <summary>
-        /// lblEstCategoryAdj control.
+        /// lblBase control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblEstCategoryAdj;
+        protected global::System.Web.UI.WebControls.Label lblBase;
 
         /// <summary>
-        /// lblEstPeak control.
+        /// lblAdj control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblEstPeak;
+        protected global::System.Web.UI.WebControls.Label lblAdj;
 
         /// <summary>
-        /// lblEstBulk control.
+        /// lblPeak control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblEstBulk;
+        protected global::System.Web.UI.WebControls.Label lblPeak;
 
         /// <summary>
-        /// lblEstTotal control.
+        /// lblBulk control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblEstTotal;
+        protected global::System.Web.UI.WebControls.Label lblBulk;
 
         /// <summary>
-        /// lblEstNote control.
+        /// lblFinal control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblEstNote;
+        protected global::System.Web.UI.WebControls.Label lblFinal;
+
+        /// <summary>
+        /// lblNote control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblNote;
+
+        /// <summary>
+        /// pnlSearch control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Panel pnlSearch;
 
         /// <summary>
         /// txtSearch control.
@@ -429,13 +438,13 @@ namespace SportsServiceApp
         protected global::System.Web.UI.WebControls.Button btnSearch;
 
         /// <summary>
-        /// btnResetFilter control.
+        /// btnAll control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Button btnResetFilter;
+        protected global::System.Web.UI.WebControls.Button btnAll;
 
         /// <summary>
         /// gvFacilities control.

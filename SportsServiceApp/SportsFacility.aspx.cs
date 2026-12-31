@@ -2,7 +2,6 @@
 using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
-using System.Globalization;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 
@@ -10,7 +9,7 @@ namespace SportsServiceApp
 {
     public partial class SportsFacility : Page
     {
-        private readonly string connStr = ConfigurationManager.ConnectionStrings["SportsDBConn"].ConnectionString;
+        string connStr = ConfigurationManager.ConnectionStrings["SportsDBConn"].ConnectionString;
 
         protected void Page_Load(object sender, EventArgs e)
         {
@@ -25,112 +24,110 @@ namespace SportsServiceApp
                     lblUser.Text = "Guest";
                 }
 
-                LoadFacilityData();
-                if (Session["SF_Msg"] != null && Session["SF_MsgType"] != null)
-                {
-                    ShowMessage(Session["SF_Msg"].ToString(), Session["SF_MsgType"].ToString());
-                    Session.Remove("SF_Msg");
-                    Session.Remove("SF_MsgType");
-                }
+                LoadAll();
 
+                if (Session["msg"] != null && Session["msgType"] != null)
+                {
+                    ShowMsg(Session["msg"].ToString(), Session["msgType"].ToString());
+                    Session.Remove("msg");
+                    Session.Remove("msgType");
+                }
             }
         }
 
-        private void LoadFacilityData()
+        void LoadAll()
         {
-            LoadKpiSummary();
-            BindEstimatorDropdown();
-            BindFacilities();
+            LoadSummary();
+            LoadDropdown();
+            LoadTable();
         }
 
-        private void LoadKpiSummary()
+        void LoadSummary()
         {
-            string query = @"SELECT COUNT(*) AS TotalCount,
-                                    ISNULL(SUM(CASE WHEN Status = 'Active' THEN 1 ELSE 0 END), 0) AS ActiveCount,
-                                    ISNULL(AVG(HourlyRate), 0) AS AvgRate
-                             FROM SportsFacilities";
+            string sql = @"SELECT COUNT(*) AS Total,
+                                  ISNULL(SUM(CASE WHEN Status = 'Active' THEN 1 ELSE 0 END), 0) AS Active,
+                                  ISNULL(AVG(HourlyRate), 0) AS AvgRate
+                           FROM SportsFacilities";
 
             using (SqlConnection conn = new SqlConnection(connStr))
-            using (SqlCommand cmd = new SqlCommand(query, conn))
             {
+                SqlCommand cmd = new SqlCommand(sql, conn);
                 conn.Open();
-                using (SqlDataReader dr = cmd.ExecuteReader())
+                SqlDataReader dr = cmd.ExecuteReader();
+                if (dr.Read())
                 {
-                    if (dr.Read())
-                    {
-                        lblTotalFacilities.Text = dr["TotalCount"].ToString();
-                        lblActiveFacilities.Text = dr["ActiveCount"].ToString();
-                        lblAvgRate.Text = Convert.ToDecimal(dr["AvgRate"]).ToString("N2");
-                    }
+                    lblTotal.Text = dr["Total"].ToString();
+                    lblActive.Text = dr["Active"].ToString();
+                    lblAvg.Text = Convert.ToDecimal(dr["AvgRate"]).ToString("N2");
                 }
             }
         }
 
-        private void BindEstimatorDropdown()
+        void LoadDropdown()
         {
-            string currentVal = ddlEstFacility.SelectedValue;
-            string query = "SELECT FacilityID, FacilityName + ' (' + Status + ')' AS DisplayText FROM SportsFacilities ORDER BY FacilityName ASC";
+            string oldVal = ddlCalcFacility.SelectedValue;
+            string sql = "SELECT FacilityID, FacilityName + ' (' + Status + ')' AS TextName FROM SportsFacilities ORDER BY FacilityName";
 
             using (SqlConnection conn = new SqlConnection(connStr))
-            using (SqlDataAdapter da = new SqlDataAdapter(query, conn))
             {
+                SqlDataAdapter da = new SqlDataAdapter(sql, conn);
                 DataTable dt = new DataTable();
                 da.Fill(dt);
 
-                ddlEstFacility.DataSource = dt;
-                ddlEstFacility.DataTextField = "DisplayText";
-                ddlEstFacility.DataValueField = "FacilityID";
-                ddlEstFacility.DataBind();
-                ddlEstFacility.Items.Insert(0, new ListItem("-- Select Facility --", ""));
+                ddlCalcFacility.DataSource = dt;
+                ddlCalcFacility.DataTextField = "TextName";
+                ddlCalcFacility.DataValueField = "FacilityID";
+                ddlCalcFacility.DataBind();
+                ddlCalcFacility.Items.Insert(0, new ListItem("-- Select Facility --", ""));
 
-                if (!string.IsNullOrEmpty(currentVal) && ddlEstFacility.Items.FindByValue(currentVal) != null)
+                if (oldVal != "" && ddlCalcFacility.Items.FindByValue(oldVal) != null)
                 {
-                    ddlEstFacility.SelectedValue = currentVal;
+                    ddlCalcFacility.SelectedValue = oldVal;
                 }
             }
         }
 
-        private void BindFacilities()
+        void LoadTable()
         {
             string search = txtSearch.Text.Trim();
-            string filterType = ddlFilterType.SelectedValue;
-            string filterStatus = ddlFilterStatus.SelectedValue;
+            string type = ddlFilterType.SelectedValue;
+            string status = ddlFilterStatus.SelectedValue;
 
-            string query = @"SELECT FacilityID, FacilityName, FacilityType, LocationZone, MaxCapacity, HourlyRate, Status,
-                                    CASE WHEN Status = 'Active' THEN HourlyRate * 8 ELSE 0 END AS DailyEst8Hr
-                             FROM SportsFacilities
-                             WHERE 1 = 1";
+            string sql = @"SELECT FacilityID, FacilityName, FacilityType, LocationZone, MaxCapacity, HourlyRate, Status,
+                                  CASE WHEN Status = 'Active' THEN HourlyRate * 8 ELSE 0 END AS Est8Hr
+                           FROM SportsFacilities
+                           WHERE 1 = 1";
 
             using (SqlConnection conn = new SqlConnection(connStr))
-            using (SqlCommand cmd = new SqlCommand())
             {
-                if (!string.IsNullOrWhiteSpace(search))
-                {
-                    query += " AND (FacilityName LIKE @Search OR LocationZone LIKE @Search)";
-                    cmd.Parameters.AddWithValue("@Search", "%" + search + "%");
-                }
-                if (filterType != "ALL")
-                {
-                    query += " AND FacilityType = @FacilityType";
-                    cmd.Parameters.AddWithValue("@FacilityType", filterType);
-                }
-                if (filterStatus != "ALL")
-                {
-                    query += " AND Status = @Status";
-                    cmd.Parameters.AddWithValue("@Status", filterStatus);
-                }
-
-                query += " ORDER BY FacilityID ASC";
-                cmd.CommandText = query;
+                SqlCommand cmd = new SqlCommand();
                 cmd.Connection = conn;
 
-                using (SqlDataAdapter da = new SqlDataAdapter(cmd))
+                if (search != "")
                 {
-                    DataTable dt = new DataTable();
-                    da.Fill(dt);
-                    gvFacilities.DataSource = dt;
-                    gvFacilities.DataBind();
+                    sql += " AND (FacilityName LIKE @search OR LocationZone LIKE @search)";
+                    cmd.Parameters.AddWithValue("@search", "%" + search + "%");
                 }
+                if (type != "ALL")
+                {
+                    sql += " AND FacilityType = @type";
+                    cmd.Parameters.AddWithValue("@type", type);
+                }
+                if (status != "ALL")
+                {
+                    sql += " AND Status = @status";
+                    cmd.Parameters.AddWithValue("@status", status);
+                }
+
+                sql += " ORDER BY FacilityID";
+                cmd.CommandText = sql;
+
+                SqlDataAdapter da = new SqlDataAdapter(cmd);
+                DataTable dt = new DataTable();
+                da.Fill(dt);
+
+                gvFacilities.DataSource = dt;
+                gvFacilities.DataBind();
             }
         }
 
@@ -141,49 +138,47 @@ namespace SportsServiceApp
                 return;
             }
 
-            string name = txtFacilityName.Text.Trim();
-            string type = ddlFacilityType.SelectedValue;
-            string zone = txtLocationZone.Text.Trim();
+            string name = txtName.Text.Trim();
+            string type = ddlType.SelectedValue;
+            string zone = txtZone.Text.Trim();
             string status = ddlStatus.SelectedValue;
 
-            if (name.Length < 3 || string.IsNullOrEmpty(type) || zone.Length < 3)
+            if (name.Length < 3 || type == "" || zone.Length < 3)
             {
-                ShowMessage("Please complete facility name, type, and location zone properly.", "danger");
+                ShowMsg("Please fill in facility name, type, and location zone properly.", "danger");
                 return;
             }
 
-            int maxCapacity;
-            if (!int.TryParse(txtMaxCapacity.Text.Trim(), out maxCapacity) || maxCapacity < 1 || maxCapacity > 500)
+            int cap;
+            if (!int.TryParse(txtCap.Text.Trim(), out cap) || cap < 1 || cap > 500)
             {
-                ShowMessage("Max capacity must be a whole number between 1 and 500.", "danger");
+                ShowMsg("Max capacity must be between 1 and 500.", "danger");
                 return;
             }
 
-            decimal hourlyRate;
-            string rawRate = txtHourlyRate.Text.Trim();
-            bool parsedRate = decimal.TryParse(rawRate, NumberStyles.Number, CultureInfo.InvariantCulture, out hourlyRate)
-                || decimal.TryParse(rawRate, out hourlyRate);
-
-            if (!parsedRate || hourlyRate < 1m || hourlyRate > 10000m)
+            decimal rate;
+            if (!decimal.TryParse(txtRate.Text.Trim(), out rate) || rate < 1 || rate > 10000)
             {
-                ShowMessage("Hourly rate must be between RM 1.00 and RM 10,000.00.", "danger");
+                ShowMsg("Hourly rate must be between RM 1 and RM 10,000.", "danger");
                 return;
             }
 
             if (status != "Active" && status != "Maintenance" && status != "Closed")
             {
-                ShowMessage("Invalid status selected.", "danger");
+                ShowMsg("Invalid status selected.", "danger");
                 return;
             }
 
-            bool isUpdate = !string.IsNullOrEmpty(hfFacilityID.Value);
-            int facilityId = 0;
-
-            if (isUpdate && !int.TryParse(hfFacilityID.Value, out facilityId))
+            bool isEdit = hfId.Value != "";
+            int id = 0;
+            if (isEdit && !int.TryParse(hfId.Value, out id))
             {
-                ShowMessage("Invalid facility record selected.", "danger");
+                ShowMsg("Invalid facility selected.", "danger");
                 return;
             }
+
+            bool saved = false;
+            string textMsg = "";
 
             try
             {
@@ -191,324 +186,336 @@ namespace SportsServiceApp
                 {
                     conn.Open();
 
-                    string dupSql = isUpdate
-                        ? "SELECT COUNT(*) FROM SportsFacilities WHERE LOWER(FacilityName) = LOWER(@FacilityName) AND FacilityID <> @FacilityID"
-                        : "SELECT COUNT(*) FROM SportsFacilities WHERE LOWER(FacilityName) = LOWER(@FacilityName)";
-
-                    using (SqlCommand dupCmd = new SqlCommand(dupSql, conn))
+                    string checkSql;
+                    if (isEdit)
                     {
-                        dupCmd.Parameters.AddWithValue("@FacilityName", name);
-                        if (isUpdate)
-                        {
-                            dupCmd.Parameters.AddWithValue("@FacilityID", facilityId);
-                        }
+                        checkSql = "SELECT COUNT(*) FROM SportsFacilities WHERE LOWER(FacilityName) = LOWER(@name) AND FacilityID <> @id";
+                    }
+                    else
+                    {
+                        checkSql = "SELECT COUNT(*) FROM SportsFacilities WHERE LOWER(FacilityName) = LOWER(@name)";
+                    }
 
-                        int existing = Convert.ToInt32(dupCmd.ExecuteScalar());
-                        if (existing > 0)
-                        {
-                            ShowMessage("A facility with this name already exists. Use a different name.", "warning");
-                            return;
-                        }
+                    SqlCommand checkCmd = new SqlCommand(checkSql, conn);
+                    checkCmd.Parameters.AddWithValue("@name", name);
+                    if (isEdit)
+                    {
+                        checkCmd.Parameters.AddWithValue("@id", id);
+                    }
+
+                    int dup = Convert.ToInt32(checkCmd.ExecuteScalar());
+                    if (dup > 0)
+                    {
+                        ShowMsg("Facility name already exists. Please use another name.", "warning");
+                        return;
                     }
 
                     string sql;
-                    if (isUpdate)
+                    if (isEdit)
                     {
                         sql = @"UPDATE SportsFacilities
-                                SET FacilityName = @FacilityName,
-                                    FacilityType = @FacilityType,
-                                    LocationZone = @LocationZone,
-                                    MaxCapacity = @MaxCapacity,
-                                    HourlyRate = @HourlyRate,
-                                    Status = @Status
-                                WHERE FacilityID = @FacilityID";
+                                SET FacilityName = @name,
+                                    FacilityType = @type,
+                                    LocationZone = @zone,
+                                    MaxCapacity = @cap,
+                                    HourlyRate = @rate,
+                                    Status = @status
+                                WHERE FacilityID = @id";
+                        textMsg = "Facility updated successfully.";
                     }
                     else
                     {
                         sql = @"INSERT INTO SportsFacilities (FacilityName, FacilityType, LocationZone, MaxCapacity, HourlyRate, Status)
-                                VALUES (@FacilityName, @FacilityType, @LocationZone, @MaxCapacity, @HourlyRate, @Status)";
+                                VALUES (@name, @type, @zone, @cap, @rate, @status)";
+                        textMsg = "New facility added successfully.";
                     }
 
-                    using (SqlCommand cmd = new SqlCommand(sql, conn))
+                    SqlCommand cmd = new SqlCommand(sql, conn);
+                    cmd.Parameters.AddWithValue("@name", name);
+                    cmd.Parameters.AddWithValue("@type", type);
+                    cmd.Parameters.AddWithValue("@zone", zone);
+                    cmd.Parameters.AddWithValue("@cap", cap);
+                    cmd.Parameters.AddWithValue("@rate", Math.Round(rate, 2));
+                    cmd.Parameters.AddWithValue("@status", status);
+                    if (isEdit)
                     {
-                        cmd.Parameters.AddWithValue("@FacilityName", name);
-                        cmd.Parameters.AddWithValue("@FacilityType", type);
-                        cmd.Parameters.AddWithValue("@LocationZone", zone);
-                        cmd.Parameters.AddWithValue("@MaxCapacity", maxCapacity);
-                        cmd.Parameters.AddWithValue("@HourlyRate", Math.Round(hourlyRate, 2));
-                        cmd.Parameters.AddWithValue("@Status", status);
-                        if (isUpdate)
-                        {
-                            cmd.Parameters.AddWithValue("@FacilityID", facilityId);
-                        }
-
-                        cmd.ExecuteNonQuery();
+                        cmd.Parameters.AddWithValue("@id", id);
                     }
+
+                    cmd.ExecuteNonQuery();
+                    saved = true;
                 }
-
-                Session["SF_Msg"] = isUpdate ? "Facility details updated successfully." : "New sports facility added successfully.";
-                Session["SF_MsgType"] = "success";
-                Response.Redirect(Request.Url.AbsolutePath, false);
-                Context.ApplicationInstance.CompleteRequest();
-                return;
-
             }
             catch (SqlException)
             {
-                ShowMessage("Database error occurred while saving the facility. Please try again.", "danger");
+                ShowMsg("Database error while saving facility.", "danger");
+            }
+
+            if (saved)
+            {
+                Session["msg"] = textMsg;
+                Session["msgType"] = "success";
+                Response.Redirect("SportsFacility.aspx");
             }
         }
 
         protected void gvFacilities_RowCommand(object sender, GridViewCommandEventArgs e)
         {
-            int facilityId;
-            if (!int.TryParse(Convert.ToString(e.CommandArgument), out facilityId))
+            int id;
+            if (!int.TryParse(e.CommandArgument.ToString(), out id))
             {
                 return;
             }
 
-            if (e.CommandName == "EditFacility")
+            if (e.CommandName == "EditRow")
             {
-                LoadFacilityIntoForm(facilityId);
+                LoadRow(id);
             }
-            else if (e.CommandName == "DeleteFacility")
+            else if (e.CommandName == "DeleteRow")
             {
-                DeleteFacility(facilityId);
+                DeleteRow(id);
             }
         }
 
-        private void LoadFacilityIntoForm(int facilityId)
+        void LoadRow(int id)
         {
-            string sql = @"SELECT FacilityID, FacilityName, FacilityType, LocationZone, MaxCapacity, HourlyRate, Status
-                           FROM SportsFacilities
-                           WHERE FacilityID = @FacilityID";
+            string sql = "SELECT * FROM SportsFacilities WHERE FacilityID = @id";
 
             using (SqlConnection conn = new SqlConnection(connStr))
-            using (SqlCommand cmd = new SqlCommand(sql, conn))
             {
-                cmd.Parameters.AddWithValue("@FacilityID", facilityId);
+                SqlCommand cmd = new SqlCommand(sql, conn);
+                cmd.Parameters.AddWithValue("@id", id);
                 conn.Open();
 
-                using (SqlDataReader dr = cmd.ExecuteReader())
+                SqlDataReader dr = cmd.ExecuteReader();
+                if (dr.Read())
                 {
-                    if (dr.Read())
+                    hfId.Value = dr["FacilityID"].ToString();
+                    txtName.Text = dr["FacilityName"].ToString();
+                    txtZone.Text = dr["LocationZone"].ToString();
+                    txtCap.Text = dr["MaxCapacity"].ToString();
+                    txtRate.Text = Convert.ToDecimal(dr["HourlyRate"]).ToString("0.00");
+
+                    string type = dr["FacilityType"].ToString();
+                    if (ddlType.Items.FindByValue(type) != null)
                     {
-                        hfFacilityID.Value = dr["FacilityID"].ToString();
-                        txtFacilityName.Text = dr["FacilityName"].ToString();
-                        txtLocationZone.Text = dr["LocationZone"].ToString();
-                        txtMaxCapacity.Text = dr["MaxCapacity"].ToString();
-                        txtHourlyRate.Text = Convert.ToDecimal(dr["HourlyRate"]).ToString("0.00", CultureInfo.InvariantCulture);
-
-                        string fType = dr["FacilityType"].ToString();
-                        if (ddlFacilityType.Items.FindByValue(fType) != null)
-                        {
-                            ddlFacilityType.SelectedValue = fType;
-                        }
-
-                        string fStatus = dr["Status"].ToString();
-                        if (ddlStatus.Items.FindByValue(fStatus) != null)
-                        {
-                            ddlStatus.SelectedValue = fStatus;
-                        }
-
-                        lblFormTitle.Text = "Update Sports Facility (ID: " + facilityId + ")";
-                        btnSave.Text = "Update Facility";
-                        lblMessage.Visible = false;
+                        ddlType.SelectedValue = type;
                     }
-                    else
+
+                    string status = dr["Status"].ToString();
+                    if (ddlStatus.Items.FindByValue(status) != null)
                     {
-                        ShowMessage("Selected facility was not found.", "warning");
+                        ddlStatus.SelectedValue = status;
                     }
+
+                    lblFormTitle.Text = "Edit Sports Facility (ID: " + id + ")";
+                    btnSave.Text = "Update Facility";
+                    lblMsg.Visible = false;
+                }
+                else
+                {
+                    ShowMsg("Facility not found.", "warning");
                 }
             }
         }
 
-        private void DeleteFacility(int facilityId)
+        void DeleteRow(int id)
         {
+            bool deleted = false;
+
             try
             {
                 using (SqlConnection conn = new SqlConnection(connStr))
                 {
                     conn.Open();
 
-                    using (SqlCommand checkCmd = new SqlCommand("SELECT COUNT(*) FROM FacilitySessions WHERE FacilityID = @FacilityID", conn))
-                    {
-                        checkCmd.Parameters.AddWithValue("@FacilityID", facilityId);
-                        int linkedSessions = Convert.ToInt32(checkCmd.ExecuteScalar());
+                    SqlCommand checkCmd = new SqlCommand("SELECT COUNT(*) FROM FacilitySessions WHERE FacilityID = @id", conn);
+                    checkCmd.Parameters.AddWithValue("@id", id);
+                    int used = Convert.ToInt32(checkCmd.ExecuteScalar());
 
-                        if (linkedSessions > 0)
-                        {
-                            ShowMessage("Cannot delete this facility because it is linked to " + linkedSessions + " scheduled session(s). Change status to Maintenance or Closed instead.", "warning");
-                            return;
-                        }
+                    if (used > 0)
+                    {
+                        ShowMsg("Cannot delete this facility because it has " + used + " session(s). Set status to Maintenance or Closed instead.", "warning");
+                        return;
                     }
 
-                    using (SqlCommand delCmd = new SqlCommand("DELETE FROM SportsFacilities WHERE FacilityID = @FacilityID", conn))
-                    {
-                        delCmd.Parameters.AddWithValue("@FacilityID", facilityId);
-                        delCmd.ExecuteNonQuery();
-                    }
+                    SqlCommand delCmd = new SqlCommand("DELETE FROM SportsFacilities WHERE FacilityID = @id", conn);
+                    delCmd.Parameters.AddWithValue("@id", id);
+                    delCmd.ExecuteNonQuery();
+                    deleted = true;
                 }
-
-                Session["SF_Msg"] = "Sports facility deleted successfully.";
-                Session["SF_MsgType"] = "success";
-                Response.Redirect(Request.Url.AbsolutePath, false);
-                Context.ApplicationInstance.CompleteRequest();
-                return;
             }
             catch (SqlException ex)
             {
                 if (ex.Number == 547)
                 {
-                    ShowMessage("Cannot delete this facility because related records still exist in the database.", "warning");
+                    ShowMsg("Cannot delete this facility because it is used by other records.", "warning");
                 }
                 else
                 {
-                    ShowMessage("Database error occurred while deleting the facility.", "danger");
+                    ShowMsg("Database error while deleting facility.", "danger");
                 }
+            }
+
+            if (deleted)
+            {
+                Session["msg"] = "Facility deleted successfully.";
+                Session["msgType"] = "success";
+                Response.Redirect("SportsFacility.aspx");
             }
         }
 
-        protected void btnCalculate_Click(object sender, EventArgs e)
+        protected void btnCalc_Click(object sender, EventArgs e)
         {
             if (!Page.IsValid)
             {
                 return;
             }
 
-            int facilityId;
-            int hours;
-            if (!int.TryParse(ddlEstFacility.SelectedValue, out facilityId))
+            int id;
+            int hrs;
+            if (!int.TryParse(ddlCalcFacility.SelectedValue, out id))
             {
-                ShowMessage("Please select a valid facility for rate estimation.", "warning");
+                ShowMsg("Please select a facility.", "warning");
                 return;
             }
-            if (!int.TryParse(txtEstHours.Text.Trim(), out hours) || hours < 1 || hours > 24)
+            if (!int.TryParse(txtHours.Text.Trim(), out hrs) || hrs < 1 || hrs > 24)
             {
-                ShowMessage("Booking duration must be between 1 and 24 hours.", "warning");
+                ShowMsg("Hours must be between 1 and 24.", "warning");
                 return;
             }
 
-            string facilityName = "";
+            string name = "";
             string status = "";
-            decimal hourlyRate = 0m;
+            decimal rate = 0;
 
-            string sql = "SELECT FacilityName, HourlyRate, Status FROM SportsFacilities WHERE FacilityID = @FacilityID";
             using (SqlConnection conn = new SqlConnection(connStr))
-            using (SqlCommand cmd = new SqlCommand(sql, conn))
             {
-                cmd.Parameters.AddWithValue("@FacilityID", facilityId);
+                SqlCommand cmd = new SqlCommand("SELECT FacilityName, HourlyRate, Status FROM SportsFacilities WHERE FacilityID = @id", conn);
+                cmd.Parameters.AddWithValue("@id", id);
                 conn.Open();
-                using (SqlDataReader dr = cmd.ExecuteReader())
+
+                SqlDataReader dr = cmd.ExecuteReader();
+                if (!dr.Read())
                 {
-                    if (!dr.Read())
-                    {
-                        ShowMessage("Facility record not found.", "warning");
-                        return;
-                    }
-                    facilityName = dr["FacilityName"].ToString();
-                    hourlyRate = Convert.ToDecimal(dr["HourlyRate"]);
-                    status = dr["Status"].ToString();
+                    ShowMsg("Facility not found.", "warning");
+                    return;
                 }
+
+                name = dr["FacilityName"].ToString();
+                rate = Convert.ToDecimal(dr["HourlyRate"]);
+                status = dr["Status"].ToString();
             }
 
-            string category = ddlEstCategory.SelectedValue;
-            pnlEstimateResult.Visible = true;
+            pnlResult.Visible = true;
 
             if (status != "Active")
             {
-                lblEstSummary.Text = facilityName + " &bull; Status: " + status + " (RM " + hourlyRate.ToString("N2") + " / hr)";
-                lblEstBase.Text = "RM 0.00";
-                lblEstCategoryAdj.Text = "RM 0.00";
-                lblEstPeak.Text = "RM 0.00";
-                lblEstBulk.Text = "RM 0.00";
-                lblEstTotal.Text = "RM 0.00";
-                lblEstNote.Text = "Facility is currently " + status + " and unavailable for booking. Charge is set to RM 0.00.";
+                lblInfo.Text = name + " | Status: " + status + " (RM " + rate.ToString("N2") + " / hr)";
+                lblBase.Text = "RM 0.00";
+                lblAdj.Text = "RM 0.00";
+                lblPeak.Text = "RM 0.00";
+                lblBulk.Text = "RM 0.00";
+                lblFinal.Text = "RM 0.00";
+                lblNote.Text = "Facility is currently " + status + ", so charge is RM 0.00.";
                 return;
             }
 
-            decimal baseCharge = Math.Round(hourlyRate * hours, 2);
-            decimal categoryAdj = 0m;
-            string categoryNote = "Standard (0%)";
+            string cat = ddlCategory.SelectedValue;
+            decimal baseCost = Math.Round(rate * hrs, 2);
+            decimal catAdj = 0;
+            string catText = "Public (0%)";
 
-            if (category == "Member")
+            if (cat == "Member")
             {
-                categoryAdj = -Math.Round(baseCharge * 0.15m, 2);
-                categoryNote = "Student / Member (-15%)";
+                catAdj = -Math.Round(baseCost * 0.15m, 2);
+                catText = "Student / Member (-15%)";
             }
-            else if (category == "Tournament")
+            else if (cat == "Tournament")
             {
-                categoryAdj = Math.Round(baseCharge * 0.20m, 2);
-                categoryNote = "Tournament (+20%)";
-            }
-
-            decimal peakSurcharge = chkPeakHour.Checked ? Math.Round(baseCharge * 0.10m, 2) : 0m;
-            decimal bulkDiscount = hours >= 4 ? -Math.Round(baseCharge * 0.05m, 2) : 0m;
-            decimal total = baseCharge + categoryAdj + peakSurcharge + bulkDiscount;
-            if (total < 0m)
-            {
-                total = 0m;
+                catAdj = Math.Round(baseCost * 0.20m, 2);
+                catText = "Tournament (+20%)";
             }
 
-            lblEstSummary.Text = facilityName + " &bull; " + hours + " hour(s) &times; RM " + hourlyRate.ToString("N2") + " &bull; " + categoryNote;
-            lblEstBase.Text = "RM " + baseCharge.ToString("N2");
-            lblEstCategoryAdj.Text = FormatSignedAmount(categoryAdj);
-            lblEstPeak.Text = FormatSignedAmount(peakSurcharge);
-            lblEstBulk.Text = FormatSignedAmount(bulkDiscount);
-            lblEstTotal.Text = "RM " + total.ToString("N2");
-            lblEstNote.Text = "Calculated from live Hourly Rate in database. Adjust hours or category above to recalculate.";
-        }
+            decimal peak = 0;
+            if (chkPeak.Checked)
+            {
+                peak = Math.Round(baseCost * 0.10m, 2);
+            }
 
-        private string FormatSignedAmount(decimal amount)
-        {
-            if (amount > 0m)
+            decimal bulk = 0;
+            if (hrs >= 4)
             {
-                return "+ RM " + amount.ToString("N2");
+                bulk = -Math.Round(baseCost * 0.05m, 2);
             }
-            if (amount < 0m)
+
+            decimal totalCost = baseCost + catAdj + peak + bulk;
+            if (totalCost < 0)
             {
-                return "- RM " + Math.Abs(amount).ToString("N2");
+                totalCost = 0;
             }
-            return "RM 0.00";
+
+            lblInfo.Text = name + " | " + hrs + " hrs x RM " + rate.ToString("N2") + " | " + catText;
+            lblBase.Text = "RM " + baseCost.ToString("N2");
+
+            if (catAdj > 0)
+                lblAdj.Text = "+ RM " + catAdj.ToString("N2");
+            else if (catAdj < 0)
+                lblAdj.Text = "- RM " + Math.Abs(catAdj).ToString("N2");
+            else
+                lblAdj.Text = "RM 0.00";
+
+            if (peak > 0)
+                lblPeak.Text = "+ RM " + peak.ToString("N2");
+            else
+                lblPeak.Text = "RM 0.00";
+
+            if (bulk < 0)
+                lblBulk.Text = "- RM " + Math.Abs(bulk).ToString("N2");
+            else
+                lblBulk.Text = "RM 0.00";
+
+            lblFinal.Text = "RM " + totalCost.ToString("N2");
+            lblNote.Text = "Calculated from database rate.";
         }
 
         protected void btnSearch_Click(object sender, EventArgs e)
         {
-            BindFacilities();
+            LoadTable();
         }
 
-        protected void btnResetFilter_Click(object sender, EventArgs e)
+        protected void btnAll_Click(object sender, EventArgs e)
         {
             txtSearch.Text = "";
             ddlFilterType.SelectedValue = "ALL";
             ddlFilterStatus.SelectedValue = "ALL";
-            BindFacilities();
+            LoadTable();
         }
 
         protected void btnClear_Click(object sender, EventArgs e)
         {
-            ResetForm();
-            lblMessage.Visible = false;
+            ClearForm();
+            lblMsg.Visible = false;
         }
 
-        private void ResetForm()
+        void ClearForm()
         {
-            hfFacilityID.Value = "";
-            txtFacilityName.Text = "";
-            ddlFacilityType.SelectedIndex = 0;
-            txtLocationZone.Text = "";
-            txtMaxCapacity.Text = "";
-            txtHourlyRate.Text = "";
+            hfId.Value = "";
+            txtName.Text = "";
+            ddlType.SelectedIndex = 0;
+            txtZone.Text = "";
+            txtCap.Text = "";
+            txtRate.Text = "";
             ddlStatus.SelectedValue = "Active";
             lblFormTitle.Text = "Add New Sports Facility";
             btnSave.Text = "Save Facility";
         }
 
-        private void ShowMessage(string text, string type)
+        void ShowMsg(string text, string type)
         {
-            lblMessage.Text = text;
-            lblMessage.CssClass = "alert alert-" + type + " d-block rounded-0";
-            lblMessage.Visible = true;
+            lblMsg.Text = text;
+            lblMsg.CssClass = "alert alert-" + type + " d-block rounded-0";
+            lblMsg.Visible = true;
         }
 
         protected void btnLogout_Click(object sender, EventArgs e)
