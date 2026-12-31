@@ -71,6 +71,110 @@ a:focus-visible,
     }
 }
 
+/* Keep the dark red when a button is pressed or focused (Bootstrap would turn it blue) */
+.btn-primary {
+    --bs-btn-active-bg: #6B151A;
+    --bs-btn-active-border-color: #6B151A;
+    --bs-btn-disabled-bg: var(--accent-primary);
+    --bs-btn-disabled-border-color: var(--accent-primary);
+    --bs-btn-focus-shadow-rgb: 139, 30, 36;
+}
+
+    .btn-primary:focus,
+    .btn-primary:active,
+    .btn-primary:focus-visible {
+        background-color: #6B151A;
+        border-color: #6B151A;
+        color: #FFFFFF;
+    }
+
+/* Login and Register: court artwork beside the form (form only on small screens) */
+.auth-split {
+    display: grid;
+    grid-template-columns: 1fr;
+    max-width: 58rem;
+    margin: 0 auto;
+    background: var(--surface-white);
+    border: 1px solid var(--border-light);
+}
+
+.auth-art {
+    display: none;
+    position: relative;
+    min-height: 32rem;
+    background: #6B151A;
+    overflow: hidden;
+}
+
+    .auth-art img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+.auth-art-caption {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 4rem 2.5rem 2.25rem;
+    background: linear-gradient(to top, rgba(74, 13, 17, 0.92), rgba(74, 13, 17, 0));
+    color: #EFE6DA;
+    font-size: 0.9rem;
+}
+
+.auth-art-title {
+    margin-bottom: 0.4rem;
+    color: #FAF9F6;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 1.5rem;
+    line-height: 1.25;
+}
+
+.auth-panel {
+    width: 100%;
+    max-width: 26rem;
+    margin: 0 auto;
+    padding: 2.5rem 1.75rem;
+}
+
+    .auth-panel h1 {
+        font-size: 2rem;
+    }
+
+    .auth-panel .btn-primary {
+        padding: 0.75rem 1.5rem;
+    }
+
+    .auth-panel a {
+        color: var(--accent-primary);
+        font-weight: 500;
+        text-underline-offset: 0.2em;
+    }
+
+@media (min-width: 992px) {
+    .auth-split {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .auth-art {
+        display: block;
+    }
+
+    .auth-panel {
+        align-self: center;
+        padding: 3.5rem 3rem;
+    }
+}
+
+.navbar-custom .staff-name {
+    font-size: 0.8rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
 footer.border-top {
     border-color: var(--border-light) !important;
 }

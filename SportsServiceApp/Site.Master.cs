@@ -9,9 +9,15 @@ namespace SportsServiceApp
 {
     public partial class SiteMaster : MasterPage
     {
-        protected void Page_Load(object sender, EventArgs e)
+        // Runs before the content page loads, so no page data is read for a visitor who is not logged in.
+        protected void Page_Init(object sender, EventArgs e)
         {
-
+            if (Session["Username"] == null)
+            {
+                Response.Redirect("~/Login");
+                return;
+            }
+            lblStaff.Text = Server.HtmlEncode(Session["Username"].ToString());
         }
 
         protected void btnLogout_Click(object sender, EventArgs e)

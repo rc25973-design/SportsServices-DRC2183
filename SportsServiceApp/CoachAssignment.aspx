@@ -7,7 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
     <link href="StyleSheetFacilitySession.css" rel="stylesheet" />
-    <link href="Content/Site.css" rel="stylesheet" />
+    <link href="Content/Site.css?v=3" rel="stylesheet" />
     <link href="StyleSheetCoachAssignment.css" rel="stylesheet" />
 </head>
 <body>
@@ -22,6 +22,7 @@
                     <a class="nav-link" runat="server" href="~/FacilitySession">Sessions</a>
                     <a class="nav-link" runat="server" href="~/ActivityBooking">Bookings</a>
                     <a class="nav-link active" runat="server" href="~/CoachAssignment" aria-current="page">Coaches</a>
+                    <span class="staff-name text-muted ms-3">Staff: <strong><asp:Label ID="lblStaff" runat="server" /></strong></span>
                     <asp:Button ID="btnLogout" runat="server" Text="Logout" CssClass="btn btn-outline-light px-3 ms-3" OnClick="btnLogout_Click" CausesValidation="false" />
                 </div>
             </div>
