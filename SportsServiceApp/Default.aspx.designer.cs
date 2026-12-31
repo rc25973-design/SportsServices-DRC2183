@@ -28,5 +28,10 @@ namespace SportsServiceApp
         /// lblCoachCount control.
         /// </summary>
         protected global::System.Web.UI.WebControls.Label lblCoachCount;
+
+        /// <summary>
+        /// lblBookingCount control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Label lblBookingCount;
     }
 }
