@@ -1,0 +1,65 @@
+﻿.status-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    border: 1px solid transparent;
+}
+
+.status-active {
+    background-color: #EDF5EE;
+    color: #1F5B33;
+    border-color: #BDD8C2;
+}
+
+.status-maintenance {
+    background-color: #FDF5E6;
+    color: #8A5A00;
+    border-color: #E7CE98;
+}
+
+.status-closed {
+    background-color: #FBECEC;
+    color: #8B1E24;
+    border-color: #DFB5B8;
+}
+
+.calc-box {
+    background-color: #FCFBF9;
+    border: 1px solid #E6E2DA;
+    border-left: 4px solid #8B1E24;
+    padding: 18px;
+    margin-top: 18px;
+}
+
+.calc-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 5px 0;
+    font-size: 14px;
+    border-bottom: 1px dashed #E6E2DA;
+}
+
+.calc-total {
+    display: flex;
+    justify-content: space-between;
+    padding-top: 10px;
+    margin-top: 6px;
+    font-size: 16px;
+    font-weight: 600;
+    color: #8B1E24;
+}
+
+.chk-box label {
+    margin-left: 6px;
+    font-size: 14px;
+    color: #1A1A1A;
+}
+
+.err-text {
+    display: block;
+    margin-top: 4px;
+    font-size: 12px;
+    color: #8B1E24;
+}

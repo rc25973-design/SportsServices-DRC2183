@@ -19,13 +19,19 @@ namespace SportsServiceApp
             }
         }
 
+        // This page has its own layout, so it needs the same login check as Site.Master.
+        protected void Page_Init(object sender, EventArgs e)
+        {
+            if (Session["Username"] == null)
+            {
+                Response.Redirect("~/Login");
+                return;
+            }
+            lblStaffName.Text = Server.HtmlEncode(Session["Username"].ToString().ToUpper());
+        }
+
         protected void Page_Load(object sender, EventArgs e)
         {
-            if (Session["Username"] != null)
-            {
-                lblStaffName.Text = Session["Username"].ToString().ToUpper();
-            }
-
             if (!IsPostBack)
             {
                 LoadSessions();
@@ -38,24 +44,16 @@ namespace SportsServiceApp
         {
             using (SqlConnection conn = new SqlConnection(ConnStr))
             {
-                string query = @"SELECT DISTINCT SessionID,
-                                 'Session #' + CAST(SessionID AS VARCHAR(10)) AS DisplayText
-                                 FROM dbo.ActivityBookings
-                                 ORDER BY SessionID ASC";
+                string query = @"SELECT s.SessionID,
+                                 f.FacilityName + ' - ' + CONVERT(VARCHAR(11), s.SessionDate, 106)
+                                 + ' ' + CONVERT(VARCHAR(5), s.StartTime, 108) + ' (' + s.Status + ')' AS DisplayText
+                                 FROM dbo.FacilitySessions s
+                                 INNER JOIN dbo.SportsFacilities f ON f.FacilityID = s.FacilityID
+                                 ORDER BY s.SessionDate, s.StartTime";
 
                 SqlDataAdapter da = new SqlDataAdapter(query, conn);
                 DataTable dt = new DataTable();
                 da.Fill(dt);
-
-                if (dt.Rows.Count == 0)
-                {
-                    dt.Columns.Add("SessionID", typeof(int));
-                    dt.Columns.Add("DisplayText", typeof(string));
-                    for (int i = 1; i <= 4; i++)
-                    {
-                        dt.Rows.Add(i, "Session #" + i);
-                    }
-                }
 
                 ddlSession.DataSource = dt;
                 ddlSession.DataTextField = "DisplayText";
@@ -93,27 +91,29 @@ namespace SportsServiceApp
         {
             using (SqlConnection conn = new SqlConnection(ConnStr))
             {
-                string query = @"SELECT BookingID,
-                                 ('Session #' + CAST(SessionID AS VARCHAR(10))) AS FacilityName,
-                                 MemberName,
-                                 PhoneNumber,
-                                 BookingDate,
-                                 ParticipantsCount,
-                                 TotalFee,
-                                 BookingStatus
-                                 FROM dbo.ActivityBookings
+                string query = @"SELECT b.BookingID,
+                                 ISNULL(f.FacilityName, 'Session #' + CAST(b.SessionID AS VARCHAR(10))) AS FacilityName,
+                                 b.MemberName,
+                                 b.PhoneNumber,
+                                 b.BookingDate,
+                                 b.ParticipantsCount,
+                                 b.TotalFee,
+                                 b.BookingStatus
+                                 FROM dbo.ActivityBookings b
+                                 LEFT JOIN dbo.FacilitySessions s ON s.SessionID = b.SessionID
+                                 LEFT JOIN dbo.SportsFacilities f ON f.FacilityID = s.FacilityID
                                  WHERE 1=1";
 
                 if (!string.IsNullOrWhiteSpace(txtSearch.Text))
                 {
-                    query += " AND (MemberName LIKE @Search OR CAST(SessionID AS VARCHAR(10)) LIKE @Search)";
+                    query += " AND (b.MemberName LIKE @Search OR f.FacilityName LIKE @Search)";
                 }
                 if (!string.IsNullOrEmpty(ddlFilterStatus.SelectedValue))
                 {
-                    query += " AND BookingStatus = @Status";
+                    query += " AND b.BookingStatus = @Status";
                 }
 
-                query += " ORDER BY BookingID DESC";
+                query += " ORDER BY b.BookingID DESC";
 
                 SqlCommand cmd = new SqlCommand(query, conn);
                 if (!string.IsNullOrWhiteSpace(txtSearch.Text))
@@ -138,6 +138,26 @@ namespace SportsServiceApp
                 string.IsNullOrWhiteSpace(txtTotalFee.Text))
             {
                 ShowMessage("Please fill in all required fields.", false);
+                return;
+            }
+
+            DateTime bookingDate;
+            int participants;
+            decimal totalFee;
+            if (!DateTime.TryParse(txtBookingDate.Text, out bookingDate))
+            {
+                ShowMessage("Please enter a valid booking date.", false);
+                return;
+            }
+            if (!int.TryParse(txtParticipants.Text, out participants) || participants < 1)
+            {
+                ShowMessage("Participants must be a whole number, 1 or more.", false);
+                return;
+            }
+            // 99999999.99 is the largest value the TotalFee column can hold.
+            if (!decimal.TryParse(txtTotalFee.Text, out totalFee) || totalFee < 0 || totalFee > 99999999.99m)
+            {
+                ShowMessage("Total fee must be a number, for example 50.00.", false);
                 return;
             }
 
@@ -171,9 +191,9 @@ namespace SportsServiceApp
                 cmd.Parameters.AddWithValue("@MemberName", txtMemberName.Text.Trim());
                 cmd.Parameters.AddWithValue("@MemberEmail", txtMemberEmail.Text.Trim());
                 cmd.Parameters.AddWithValue("@PhoneNumber", txtPhone.Text.Trim());
-                cmd.Parameters.AddWithValue("@BookingDate", Convert.ToDateTime(txtBookingDate.Text));
-                cmd.Parameters.AddWithValue("@Participants", Convert.ToInt32(txtParticipants.Text));
-                cmd.Parameters.AddWithValue("@TotalFee", Convert.ToDecimal(txtTotalFee.Text));
+                cmd.Parameters.AddWithValue("@BookingDate", bookingDate);
+                cmd.Parameters.AddWithValue("@Participants", participants);
+                cmd.Parameters.AddWithValue("@TotalFee", totalFee);
                 cmd.Parameters.AddWithValue("@Status", ddlStatus.SelectedValue);
 
                 conn.Open();

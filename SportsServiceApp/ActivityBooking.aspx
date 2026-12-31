@@ -10,11 +10,11 @@
     <form id="form1" runat="server">
         <!-- Top Navbar -->
         <header class="navbar">
-            <div class="brand">
+            <a class="brand" href="Default.aspx">
                 <span class="brand-main">SERI HARMONI</span>
                 <span class="brand-divider">|</span>
                 <span class="brand-sub">Sports Services</span>
-            </div>
+            </a>
             <div class="nav-right">
                 <span class="staff-label">STAFF:
                     <asp:Label ID="lblStaffName" runat="server" Text="GUEST"></asp:Label></span>
@@ -65,15 +65,15 @@
                     </div>
                     <div class="form-group">
                         <label>MEMBER NAME</label>
-                        <asp:TextBox ID="txtMemberName" runat="server" CssClass="form-control" placeholder="e.g. Ahmad Faiz"></asp:TextBox>
+                        <asp:TextBox ID="txtMemberName" runat="server" MaxLength="100" CssClass="form-control" placeholder="e.g. Ahmad Faiz"></asp:TextBox>
                     </div>
                     <div class="form-group">
                         <label>MEMBER EMAIL</label>
-                        <asp:TextBox ID="txtMemberEmail" runat="server" TextMode="Email" CssClass="form-control" placeholder="e.g. faiz@email.com"></asp:TextBox>
+                        <asp:TextBox ID="txtMemberEmail" runat="server" MaxLength="100" TextMode="Email" CssClass="form-control" placeholder="e.g. faiz@email.com"></asp:TextBox>
                     </div>
                     <div class="form-group">
                         <label>PHONE NUMBER</label>
-                        <asp:TextBox ID="txtPhone" runat="server" CssClass="form-control" placeholder="e.g. 012-3456789"></asp:TextBox>
+                        <asp:TextBox ID="txtPhone" runat="server" MaxLength="20" CssClass="form-control" placeholder="e.g. 012-3456789"></asp:TextBox>
                     </div>
                     <div class="form-group">
                         <label>BOOKING DATE</label>

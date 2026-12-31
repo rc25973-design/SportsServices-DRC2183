@@ -13,5 +13,27 @@ namespace SportsServiceApp
 
     public partial class CoachAssignment
     {
+        protected global::System.Web.UI.HtmlControls.HtmlForm form1;
+        protected global::System.Web.UI.WebControls.Label lblStaff;
+        protected global::System.Web.UI.WebControls.Button btnLogout;
+        protected global::System.Web.UI.WebControls.Label lblMessage;
+        protected global::System.Web.UI.WebControls.Label lblFormTitle;
+        protected global::System.Web.UI.WebControls.HiddenField hfAssignmentID;
+        protected global::System.Web.UI.WebControls.DropDownList ddlCoach;
+        protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvCoach;
+        protected global::System.Web.UI.WebControls.TextBox txtServiceName;
+        protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvService;
+        protected global::System.Web.UI.WebControls.TextBox txtDate;
+        protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvDate;
+        protected global::System.Web.UI.WebControls.DropDownList ddlTimeSlot;
+        protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvTimeSlot;
+        protected global::System.Web.UI.WebControls.TextBox txtLocation;
+        protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvLocation;
+        protected global::System.Web.UI.WebControls.DropDownList ddlStatus;
+        protected global::System.Web.UI.WebControls.TextBox txtRemarks;
+        protected global::System.Web.UI.WebControls.RegularExpressionValidator revRemarks;
+        protected global::System.Web.UI.WebControls.Button btnSave;
+        protected global::System.Web.UI.WebControls.Button btnClear;
+        protected global::System.Web.UI.WebControls.GridView gvAssignments;
     }
 }
