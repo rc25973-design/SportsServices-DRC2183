@@ -52,7 +52,7 @@ namespace SportsServiceApp
         private void ShowError(string message)
         {
             lblMessage.Text = message;
-            lblMessage.CssClass = "alert alert-danger d-block rounded-0";
+            lblMessage.CssClass = "msg bad";
             lblMessage.Visible = true;
         }
     }

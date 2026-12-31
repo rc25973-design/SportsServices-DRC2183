@@ -191,6 +191,7 @@
     <Content Include="SQLUsers.sql" />
     <Content Include="StyleSheetCoachAssignment.css" />
     <Content Include="StyleSheetFacilitySession.css" />
+    <Content Include="StyleSheetLogin.css" />
     <Content Include="Web.config" />
     <Content Include="Bundle.config" />
   </ItemGroup>
