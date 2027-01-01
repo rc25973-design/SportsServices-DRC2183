@@ -10,16 +10,6 @@ namespace SportsServiceApp
     {
         private readonly string connStr = ConfigurationManager.ConnectionStrings["SportsDBConn"].ConnectionString;
 
-        protected void Page_Init(object sender, EventArgs e)
-        {
-            if (Session["Username"] == null)
-            {
-                Response.Redirect("~/Login");
-                return;
-            }
-            lblStaff.Text = Server.HtmlEncode(Session["Username"].ToString());
-        }
-
         protected void Page_Load(object sender, EventArgs e)
         {
             if (!IsPostBack)
@@ -215,13 +205,6 @@ namespace SportsServiceApp
         {
             ClearForm();
             lblMessage.Visible = false;
-        }
-
-        protected void btnLogout_Click(object sender, EventArgs e)
-        {
-            Session.Clear();
-            Session.Abandon();
-            Response.Redirect("Login.aspx");
         }
 
         private void ClearForm()
