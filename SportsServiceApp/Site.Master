@@ -17,6 +17,10 @@
     <link href="~/Content/Site.css?v=3" rel="stylesheet" />
     <link href="~/favicon.ico" rel="shortcut icon" type="image/x-icon" />
 
+    <%-- Each page's own CSS goes here, after the shared styles --%>
+    <asp:ContentPlaceHolder ID="HeadContent" runat="server">
+    </asp:ContentPlaceHolder>
+
 </head>
 <body>
     <form runat="server">
